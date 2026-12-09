@@ -2,5 +2,15 @@
   "name": "rotary-digital-ecosystem",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@10.34.9"
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": "^24.3.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "check": "pnpm lint && pnpm typecheck"
+  }
 }

@@ -2,7 +2,7 @@
 
 ## Before changing code
 
-1. Read `README.md` and the relevant documents under `docs/`.
+1. Follow the [workspace quick start](../README.md#start-here) and read the relevant documents under `docs/`.
 2. Check whether the task changes an approved architecture decision.
 3. Keep changes focused and avoid unrelated refactoring.
 4. Never commit secrets, credentials, `.env` files, production data, or private member information.
@@ -23,7 +23,7 @@
 
 ## Quality
 
-The exact formatter, linter, type-check, and test commands will be defined during Workstream 5. Do not invent or document commands as available until they are configured and verified.
+Run `pnpm check` from the root before opening a PR. GitHub Actions repeats lint and type checking, builds Next.js, and exports the Expo bundles. Follow the [local Supabase guide](../supabase/README.md) for migration and policy work.
 
 ## Documentation
 

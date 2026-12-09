@@ -6,8 +6,8 @@ Central repository for the club's public website, member mobile application, adm
 
 - Architecture: **Approved — V1**
 - Monorepo structure: **Approved — V1**
-- Implementation: **Not started**
-- Current phase: **Documentation and environment preparation**
+- Implementation: **Next.js and Expo starter apps and workspace in place**
+- Current phase: **Developer onboarding and first milestone planning**
 
 ## Applications
 
@@ -29,8 +29,8 @@ Central repository for the club's public website, member mobile application, adm
 
 See [`docs/README.md`](docs/README.md) for the documentation index and approved decisions.
 
-## Important
+## Developer onboarding
 
-This repository is not yet the place for application implementation. Do not scaffold applications or install project dependencies until Workstream 4 is completed and the environment plan is approved.
+Follow the [workspace quick start](../README.md#start-here) to install dependencies, verify the baseline, and run the apps. The [roadmap](docs/04-development-roadmap/README.md) identifies the proposed first feature and the approvals needed before implementing it.
 
 Never commit secrets, production data, private member information, or `.env` files.
