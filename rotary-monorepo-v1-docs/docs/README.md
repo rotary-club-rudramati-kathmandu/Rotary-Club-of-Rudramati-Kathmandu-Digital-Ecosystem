@@ -8,7 +8,7 @@ This directory contains the authoritative project definition, architecture, prod
 |---|---|---|
 | Project definition and scope | `01-project-definition/` | Draft; scope baseline to be confirmed |
 | Architecture | `02-architecture/` | V1 approved |
-| Product and UI/UX | `03-product-and-ui-ux/` | To be completed |
+| Product and UI/UX | `03-product-and-ui-ux/` | Draft; design reference recorded |
 | Development roadmap | `04-development-roadmap/` | First milestone proposed; approval pending |
 | Database and API | `05-database-and-api/` | Design pending |
 | Security and permissions | `06-security-and-permissions/` | Design pending |
