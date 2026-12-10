@@ -31,8 +31,7 @@ export function Hero() {
           <Image
             src={hero.image.src}
             alt={hero.image.alt}
-            width={hero.image.width}
-            height={hero.image.height}
+            fill
             priority
             fetchPriority="high"
             sizes="(max-width: 1280px) 100vw, 53vw"

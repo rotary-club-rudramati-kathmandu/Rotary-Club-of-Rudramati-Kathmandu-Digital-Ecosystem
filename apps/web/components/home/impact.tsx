@@ -11,8 +11,7 @@ export function Impact() {
             <Image
               src={impact.image.src}
               alt={impact.image.alt}
-              width={impact.image.width}
-              height={impact.image.height}
+              fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="size-full object-cover"
             />

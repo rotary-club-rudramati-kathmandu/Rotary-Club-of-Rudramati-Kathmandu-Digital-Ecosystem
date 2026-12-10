@@ -75,7 +75,7 @@ export function MobileNav() {
             ))}
           </ul>
           <div className="mt-4 md:hidden">
-            <ButtonLink href="#get-involved" className="w-full">
+            <ButtonLink href="/membership" className="w-full">
               Get Involved
             </ButtonLink>
           </div>
