@@ -7,7 +7,7 @@ Rotary International's public “Our Work” page describes these seven Areas of
 | Promoting peace | Build understanding and support communities affected by conflict. | No example in the seven public service records reviewed. |
 | Fighting disease | Improve access to health care and support disease prevention. | No example in the seven public service records reviewed. |
 | Providing clean water, sanitation and hygiene | Work with communities to improve access to water, sanitation and hygiene. | No example in the seven public service records reviewed. |
-| Saving mothers and children | Support the health and well-being of mothers and young children. | No example in the seven public service records reviewed. |
+| Improving maternal and child health | Support the health and well-being of mothers and young children. | No example in the seven public service records reviewed. |
 | Supporting education | Strengthen basic education and literacy, including learning resources and teacher support. | Library Training; Teachers Training. |
 | Growing local economies | Expand sustainable economic opportunity with community partners. | Rise Her Up. |
 | Protecting the environment | Support local environmental stewardship and sustainable ecosystems. | Tree plantation Program. |

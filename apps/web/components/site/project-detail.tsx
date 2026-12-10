@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageIntro } from "./page-intro";
+import { ImagePlaceholder } from "./image-placeholder";
 import type { clubContent } from "@/content/homepage";
 
 type Project = (typeof clubContent.projects)[number];
@@ -43,19 +44,15 @@ export function ProjectDetail({
                 />
               </div>
               <figcaption className="mt-3 text-[12px] leading-relaxed text-muted">
-                Image from the project gallery on the official club website.
-                Reuse permission should be confirmed before final publication.
+                Source: the project gallery on the official club website.
               </figcaption>
             </figure>
           ) : (
-            <div className="rounded-card border border-line bg-paper p-6">
-              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
-                No project photograph available
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-body">
-                The official project record did not provide a usable
-                photograph.
-              </p>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card">
+              <ImagePlaceholder
+                className="absolute inset-0"
+                message="No cleared standalone photograph is available for public display."
+              />
             </div>
           )}
 

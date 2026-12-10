@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { news } from "@/content/homepage";
 import { SectionHeading } from "../ui/section-heading";
+import { ImagePlaceholder } from "../site/image-placeholder";
 
 export function News() {
   const featured = news.items.find((story) => story.featured) ?? news.items[0];
@@ -28,7 +29,11 @@ export function News() {
                   className="object-cover"
                 />
               </div>
-            ) : null}
+            ) : (
+              <div className="relative aspect-[604/265]">
+                <ImagePlaceholder className="absolute inset-0" />
+              </div>
+            )}
             <div className="p-6 lg:p-7">
               <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-royal">
                 {featured.category}

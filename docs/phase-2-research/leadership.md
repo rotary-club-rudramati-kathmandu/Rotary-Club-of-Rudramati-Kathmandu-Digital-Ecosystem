@@ -44,7 +44,7 @@ The archive returned only three fiscal-year records and skips years. It is not p
 
 - Current board and fiscal-year dates: [Board of Directors](https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/board).
 - Past leadership: [Past Presidents](https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/presidents).
-- Portraits used in the page were publicly served from profile image URLs on the official board page. The club site publishes no reuse licence; reuse permission and each person's approval remain CONTENT NEEDED. See [image manifest](./image-manifest.md).
+- Portraits were publicly served from profile image URLs on the official board page. No portraits are displayed on this site until reuse permission and each person's approval are confirmed. See [image manifest](./image-manifest.md).
 
 ## CONTENT NEEDED
 

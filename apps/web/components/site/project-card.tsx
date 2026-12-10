@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ImagePlaceholder } from "./image-placeholder";
 
 export type ProjectCardData = {
   slug: string;
@@ -24,8 +25,8 @@ export function ProjectCard({
 }: ProjectCardProps) {
   return (
     <article className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-      {project.image && project.imageAlt ? (
-        <div className="relative aspect-[16/10] bg-surface">
+      <div className="relative aspect-[16/10] bg-surface">
+        {project.image && project.imageAlt ? (
           <Image
             src={project.image}
             alt={project.imageAlt}
@@ -33,14 +34,10 @@ export function ProjectCard({
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"
           />
-        </div>
-      ) : (
-        <div className="flex aspect-[16/10] items-end bg-surface px-6 py-5">
-          <span className="rounded-full border border-line-strong bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
-            Official project record
-          </span>
-        </div>
-      )}
+        ) : (
+          <ImagePlaceholder className="absolute inset-0" />
+        )}
+      </div>
       <div className="p-6">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-royal">
           {project.category}

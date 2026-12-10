@@ -33,10 +33,6 @@ export const hero = {
     "People from different backgrounds working together to make a positive difference in their community and beyond.",
   primaryCta: { label: "Explore our projects", href: "/projects" },
   secondaryCta: { label: "Get in touch", href: "/contact" },
-  image: {
-    src: projectBySlug("bhotekoshi-flood-relief").image!,
-    alt: projectBySlug("bhotekoshi-flood-relief").imageAlt!,
-  },
 } as const;
 
 export const about = {
@@ -56,11 +52,6 @@ export const impact = {
     "The club's report names an international Rotary partner and local supporters. See the full source record for the details.",
   ],
   link: { label: "Read the project report", href: "/projects/library-training" },
-  image: {
-    src: projectBySlug("library-training").image!,
-    alt: projectBySlug("library-training").imageAlt!,
-  },
-  caption: "Official photograph from the Library Training project report",
 } as const;
 
 export const projects = {
@@ -68,15 +59,14 @@ export const projects = {
   title: "Service in action",
   note: "Published projects and reported activities from the club's public service register.",
   items: research.projects
-    .filter((project) => project.image)
     .slice(0, 3)
     .map((project) => ({
       slug: project.slug,
       category: project.category,
       title: project.title,
       description: project.summary,
-      image: project.image!,
-      imageAlt: project.imageAlt!,
+      image: project.image,
+      imageAlt: project.imageAlt,
       date: project.date,
     })),
 } as const;

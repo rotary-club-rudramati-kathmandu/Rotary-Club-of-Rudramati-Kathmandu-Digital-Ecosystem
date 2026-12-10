@@ -3,6 +3,7 @@ import { navigation, site } from "@/content/homepage";
 import { BrandMark } from "./ui/brand-mark";
 import { ButtonLink } from "./ui/button-link";
 import { MobileNav } from "./mobile-nav";
+import { NavigationLink } from "./site/navigation-link";
 
 export function SiteHeader() {
   return (
@@ -16,16 +17,16 @@ export function SiteHeader() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-5 xl:gap-6">
             {navigation.map((item) => (
               <li key={item.href}>
-                <a
+                <NavigationLink
                   href={item.href}
+                  label={item.label}
                   className="text-[15px] font-semibold text-navy transition-colors hover:text-royal"
-                >
-                  {item.label}
-                </a>
+                  activeClassName="text-[15px] font-bold text-royal underline decoration-gold underline-offset-8"
+                />
               </li>
             ))}
           </ul>

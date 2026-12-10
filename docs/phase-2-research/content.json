@@ -39,9 +39,9 @@
     "termEnd": "2027-06-30",
     "sourceUrl": "https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/board",
     "executive": [
-      {"name":"Manoj Kumar Thapa","role":"President","image":"/images/phase-2/leaders/manoj-kumar-thapa.jpg"},
-      {"name":"Narendra Ayer","role":"Immediate Past President (listed as IPP)","image":"/images/phase-2/leaders/narendra-ayer.jpg"},
-      {"name":"Roshan Karki","role":"President Elect","image":"/images/phase-2/leaders/roshan-karki.png"},
+      {"name":"Manoj Kumar Thapa","role":"President","image":null},
+      {"name":"Narendra Ayer","role":"Immediate Past President (listed as IPP)","image":null},
+      {"name":"Roshan Karki","role":"President Elect","image":null},
       {"name":"Amba Datta Bhatta","role":"Vice President","image":null},
       {"name":"Anita Shrestha","role":"Vice President","image":null},
       {"name":"Pratik Dhakal","role":"Secretary","image":null},
@@ -50,14 +50,14 @@
       {"name":"Shankar Shrestha","role":"Joint Treasurer","image":null}
     ],
     "directors": [
-      {"name":"Deepak Achhami","role":"Director · Chair, Club Administration","image":"/images/phase-2/leaders/deepak-achhami.png"},
-      {"name":"Dhruba Bhattarai","role":"Director · Chair, Membership","image":"/images/phase-2/leaders/dhruba-bhattarai.webp"},
-      {"name":"Krishna Dhakal","role":"Director · Chair, Public Image","image":"/images/phase-2/leaders/krishna-dhakal.jpg"},
-      {"name":"Kishor Tripathi","role":"Director · Chair, Service Project","image":"/images/phase-2/leaders/kishor-tripathi.png"},
-      {"name":"Sudip Koirala","role":"Director · Chair, TRF","image":"/images/phase-2/leaders/sudip-koirala.jpg"},
-      {"name":"Deepak Neupane","role":"Director · Chair, Youth Service","image":"/images/phase-2/leaders/deepak-neupane.jpg"},
+      {"name":"Deepak Achhami","role":"Director · Chair, Club Administration","image":null},
+      {"name":"Dhruba Bhattarai","role":"Director · Chair, Membership","image":null},
+      {"name":"Krishna Dhakal","role":"Director · Chair, Public Image","image":null},
+      {"name":"Kishor Tripathi","role":"Director · Chair, Service Project","image":null},
+      {"name":"Sudip Koirala","role":"Director · Chair, TRF","image":null},
+      {"name":"Deepak Neupane","role":"Director · Chair, Youth Service","image":null},
       {"name":"Hareram Bhattarai","role":"Club Learning Facilitator","image":null},
-      {"name":"Dipak Prasad Upadhyay","role":"Club Mentor","image":"/images/phase-2/leaders/dipak-prasad-upadhyay.jpg"}
+      {"name":"Dipak Prasad Upadhyay","role":"Club Mentor","image":null}
     ],
     "pastPresidents": [
       {"name":"Narendra Ayer","term":"2025-26"},
@@ -70,7 +70,7 @@
     {"slug":"peace","name":"Promoting peace","description":"Build understanding and support communities affected by conflict.","icon":"/icons/area-peace.svg","clubExamples":[]},
     {"slug":"disease","name":"Fighting disease","description":"Improve access to health care and support disease prevention.","icon":"/icons/area-disease.svg","clubExamples":[]},
     {"slug":"water","name":"Providing clean water, sanitation and hygiene","description":"Work with communities to improve access to water, sanitation and hygiene.","icon":"/icons/area-water.svg","clubExamples":[]},
-    {"slug":"maternal-child-health","name":"Saving mothers and children","description":"Support the health and well-being of mothers and young children.","icon":"/icons/area-maternal-child-placeholder.svg","clubExamples":[]},
+    {"slug":"maternal-child-health","name":"Improving maternal and child health","description":"Support the health and well-being of mothers and young children.","icon":"/icons/area-maternal-child-health.svg","clubExamples":[]},
     {"slug":"education","name":"Supporting education","description":"Strengthen basic education and literacy, including learning resources and teacher support.","icon":"/icons/area-education.svg","clubExamples":["library-training","teachers-training"]},
     {"slug":"economic-development","name":"Growing local economies","description":"Expand sustainable economic opportunity with community partners.","icon":"/icons/area-economy.svg","clubExamples":["rise-her-up"]},
     {"slug":"environment","name":"Protecting the environment","description":"Support local environmental stewardship and sustainable ecosystems.","icon":"/icons/area-environment.svg","clubExamples":["tree-plantation-program"]}
@@ -114,8 +114,8 @@
       "grant":null,
       "summary":"The club report says relief materials were distributed at two holding centres in Dhading.",
       "details":["The published project record describes Bhotekoshi flash flood relief materials distributed at two holding centres in Dhading.","The record lists 500 beneficiaries, 15 Rotarians and 10 non-Rotarians involved, and expenses of NPR 2,000,000. The source does not provide an exact activity day."],
-      "image":"/images/phase-2/projects/bhotekoshi-flood-relief-september-gallery.jpg",
-      "imageAlt":"Relief supplies shown in the official Bhotekoshi flood response project gallery.",
+      "image":null,
+      "imageAlt":null,
       "sourceUrl":"https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/service/2501"
     },
     {
@@ -134,8 +134,8 @@
       "grant":"Global Grant GG2465963",
       "summary":"A three-day training for teachers and students covered school-library use and management.",
       "details":["The three-day Library Training Program for Teachers and Students ran from 1 to 3 July 2026 under Global Grant GG2465963.","The official record says teachers practised library management, classification, shelving, record keeping, issue and return procedures, and classroom use of library resources. Students covered library practices, book selection, reading habits, information searching and care of materials.","The report names Rotary Club of Hsinchu Central (RID 3501), Rotaract Club of Rudramati-Babarmal-Kathmandu and One Step For Change as partners/supporters, and lists 800 beneficiaries."],
-      "image":"/images/phase-2/projects/library-training-gallery.jpg",
-      "imageAlt":"Students reading and working together in a library during the official Library Training project.",
+      "image":null,
+      "imageAlt":null,
       "sourceUrl":"https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/service/1884"
     },
     {
@@ -154,8 +154,8 @@
       "grant":null,
       "summary":"The club report says approximately 300 trees and plants were planted across the university premises.",
       "details":["Rotary Club of Rudramati Kathmandu reports organizing a tree-planting program at the Department of Nepali and English, Tribhuvan University, Kirtipur.","The activity brought Rotarians, Rotaractors, Interactors and volunteers together to plant and protect approximately 300 trees and plants. The report lists 1,000 beneficiaries, 25 Rotarians and 75 non-Rotarians involved."],
-      "image":"/images/phase-2/projects/tree-planting-gallery.jpg",
-      "imageAlt":"Club members gathered beside a newly planted sapling at Tribhuvan University.",
+      "image":null,
+      "imageAlt":null,
       "sourceUrl":"https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/service/1886"
     },
     {
@@ -173,9 +173,9 @@
       "reportedCostNpr":35000,
       "grant":"Global Grant GG2465963",
       "summary":"A two-day program, “Empowering Teachers for Classroom Excellence,” was held at Ngagyur Memorial School.",
-      "details":["The official report says the two-day Teacher Training Program on “Empowering Teachers for Classroom Excellence” was held on 2–3 August 2026 at Ngagyur Memorial School, Thankot, under Global Grant GG2465963.","The report names Rotary Club of Hsinchu Central (RID 3501) as partner and Rotaract Club of Rudramati-Babarmal-Kathmandu as supporter. It lists 30 beneficiaries, 10 Rotarians and 5 non-Rotarians involved."],
-      "image":"/images/phase-2/projects/teacher-training-gallery.jpg",
-      "imageAlt":"Participants at the school venue during the official teacher-training project.",
+      "details":["The official report says the two-day Teacher Training Program on “Empowering Teachers for Classroom Excellence” was held on 2–3 August 2026 at Ngagyur Memorial School, Thankot, under Global Grant GG2465963.","The report names Rotary Club of Hsinchu Central (RID 3501) as partner and Rotaract Club of Rudramati-Babarmahal-Kathmandu as supporter. It lists 30 beneficiaries, 10 Rotarians and 5 non-Rotarians involved."],
+      "image":null,
+      "imageAlt":null,
       "sourceUrl":"https://rudramati-kathmandu.rotarydistrict3292.org.np/club/rudramati-kathmandu/service/2049"
     },
     {

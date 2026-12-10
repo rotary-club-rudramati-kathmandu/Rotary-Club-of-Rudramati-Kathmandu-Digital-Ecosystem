@@ -14,7 +14,7 @@ The official project listing reported seven service projects across six categori
 
 “Beneficiaries” are the values entered in the club's records. Do not aggregate them: the source does not establish that the populations are distinct or that the figures use comparable definitions.
 
-The library and teacher training records name Global Grant GG2465963 and Rotary Club of Hsinchu Central, RID 3501, as a partner. The Library Training record also names Rotaract Club of Rudramati-Babarmal-Kathmandu and One Step For Change. Rise Her Up is identified as Global Grant GG2464921 and describes support to participating women through kitchen kits and chef uniforms.
+The library and teacher training records name Global Grant GG2465963 and Rotary Club of Hsinchu Central, RID 3501, as a partner. The Library Training record spells the Rotaract club name “Rudramati-Babarmal-Kathmandu”; the Teacher Training report spells it “Rudramati-Babarmahal-Kathmandu.” These source-specific spellings are retained pending confirmation of the preferred name. The Library Training record also names One Step For Change. Rise Her Up is identified as Global Grant GG2464921 and describes support to participating women through kitchen kits and chef uniforms.
 
 Sources and exact reports are listed in [sources.md](./sources.md). Project photos are covered by [image-manifest.md](./image-manifest.md).
 

@@ -12,10 +12,27 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+const siteOrigin = siteUrl ? new URL(siteUrl) : undefined;
+
+if (
+  process.env.NODE_ENV === "production" &&
+  siteOrigin &&
+  (siteOrigin.protocol !== "https:" ||
+    ["localhost", "127.0.0.1", "[::1]"].includes(siteOrigin.hostname) ||
+    siteOrigin.hostname.endsWith(".localhost"))
+) {
+  throw new Error(
+    "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
+  );
+}
+
+const socialImageUrl = siteOrigin
+  ? new URL("/brand/rotary-club-logo.jpg", siteOrigin).toString()
+  : undefined;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  ...(siteOrigin ? { metadataBase: siteOrigin } : {}),
   title: {
     default: "Rotary Club of Rudramati Kathmandu",
     template: "%s | Rotary Club of Rudramati Kathmandu",
@@ -28,20 +45,24 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: "Rotary Club of Rudramati Kathmandu",
     description: site.description,
-    images: [
-      {
-        url: "/images/hero-book-distribution.webp",
-        width: 1280,
-        height: 960,
-        alt: "Rotary volunteers and neighbours packing books and school supplies in Kathmandu.",
-      },
-    ],
+    ...(socialImageUrl
+      ? {
+          images: [
+            {
+              url: socialImageUrl,
+              width: 1022,
+              height: 1024,
+              alt: "Official Rotary Club of Rudramati Kathmandu logo.",
+            },
+          ],
+        }
+      : {}),
   },
   twitter: {
     card: "summary_large_image",
     title: "Rotary Club of Rudramati Kathmandu",
     description: site.description,
-    images: ["/images/hero-book-distribution.webp"],
+    ...(socialImageUrl ? { images: [socialImageUrl] } : {}),
   },
   other: {
     "msapplication-TileColor": colors.brand.royalBlue,

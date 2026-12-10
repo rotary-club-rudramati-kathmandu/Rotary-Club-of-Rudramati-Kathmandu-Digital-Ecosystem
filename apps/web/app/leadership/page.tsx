@@ -120,9 +120,8 @@ export default function LeadershipPage() {
 
       <section className="shell py-8">
         <p className="text-[12px] leading-relaxed text-muted">
-          Names, roles and portraits are reproduced from the club’s public
-          website. Portrait reuse permission should be confirmed before final
-          publication.
+          Names and roles follow the club’s public website. Portraits are
+          omitted until reuse permission and individual consent are confirmed.
         </p>
       </section>
     </main>

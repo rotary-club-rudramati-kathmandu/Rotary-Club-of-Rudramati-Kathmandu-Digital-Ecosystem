@@ -10,3 +10,7 @@ pnpm --filter web build
 ```
 
 The starter build fetches Geist fonts from Google Fonts. Production hosting is pending validation of the admin authentication and rendering requirements; see the [deployment plan](../../rotary-monorepo-v1-docs/docs/08-deployment-and-operations/README.md).
+
+## Production metadata
+
+Set `NEXT_PUBLIC_SITE_URL` to the canonical public HTTPS origin for production builds. Do not use a localhost or placeholder URL. When the variable is unset, the app omits absolute social-image metadata instead of resolving it to localhost. No production origin is configured in this repository yet.

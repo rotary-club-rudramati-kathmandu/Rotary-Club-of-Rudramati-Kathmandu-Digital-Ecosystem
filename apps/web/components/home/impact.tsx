@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { impact } from "@/content/homepage";
 import { ArrowLink } from "../ui/arrow-link";
+import { ImagePlaceholder } from "../site/image-placeholder";
 
 export function Impact() {
   return (
@@ -8,17 +8,8 @@ export function Impact() {
       <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-[60px]">
         <figure>
           <div className="relative aspect-[600/370] overflow-hidden rounded-card bg-navy-soft">
-            <Image
-              src={impact.image.src}
-              alt={impact.image.alt}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="size-full object-cover"
-            />
+            <ImagePlaceholder className="absolute inset-0" />
           </div>
-          <figcaption className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-muted">
-            {impact.caption}
-          </figcaption>
         </figure>
 
         <div>

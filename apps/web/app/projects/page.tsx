@@ -32,8 +32,9 @@ export default function ProjectsPage() {
           ))}
         </ul>
         <p className="mt-8 text-[12px] leading-relaxed text-muted">
-          Images are from the official club website. Reuse permissions are
-          documented as pending in the Phase 2 image manifest.
+          Project photographs are not displayed while authorization is pending.
+          Their source URLs and status are recorded in the Phase 2 image
+          manifest.
         </p>
       </section>
     </main>

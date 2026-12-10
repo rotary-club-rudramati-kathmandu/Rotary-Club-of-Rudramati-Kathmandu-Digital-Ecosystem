@@ -5,6 +5,8 @@ import { ProjectDetail } from "@/components/site/project-detail";
 
 type RouteProps = { params: Promise<{ slug: string }> };
 
+export const instant = false;
+
 export function generateStaticParams() {
   return clubContent.projects.map(({ slug }) => ({ slug }));
 }
