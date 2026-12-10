@@ -1,0 +1,1 @@
+-- Add synthetic development fixtures here once the first schema migration exists.

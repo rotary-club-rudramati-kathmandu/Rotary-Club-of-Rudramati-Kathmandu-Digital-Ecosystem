@@ -16,10 +16,11 @@ rotary-digital-ecosystem/
 │   │   ├── public/
 │   │   └── tests/
 │   └── mobile/
-│       ├── app/
-│       ├── components/
-│       ├── features/
-│       ├── lib/
+│       ├── src/
+│       │   ├── app/
+│       │   ├── components/
+│       │   ├── features/
+│       │   └── lib/
 │       ├── assets/
 │       └── tests/
 ├── packages/
@@ -35,7 +36,7 @@ rotary-digital-ecosystem/
 │   ├── migrations/
 │   ├── functions/
 │   ├── seed.sql
-│   └── config.toml
+│   └── config.jsonc
 ├── docs/
 │   ├── 01-project-definition/
 │   ├── 02-architecture/
