@@ -1,17 +1,18 @@
-"use client";
-
-import { useState } from "react";
+import { cacheLife } from "next/cache";
 
 type CopyrightYearProps = {
   className?: string;
   clubName: string;
 };
 
-export function CopyrightYear({ className, clubName }: CopyrightYearProps) {
-  const [year] = useState(() => new Date().getFullYear());
+export async function CopyrightYear({ className, clubName }: CopyrightYearProps) {
+  "use cache";
+  cacheLife("days");
+
+  const year = new Date().getFullYear();
 
   return (
-    <p className={className} suppressHydrationWarning>
+    <p className={className}>
       © {year} {clubName}
     </p>
   );

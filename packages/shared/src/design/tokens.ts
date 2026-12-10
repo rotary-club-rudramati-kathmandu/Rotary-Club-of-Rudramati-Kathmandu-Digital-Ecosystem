@@ -153,8 +153,9 @@ export const shadows = {
   },
 } as const;
 
-/** Minimum widths in logical pixels, matching Tailwind defaults. */
+/** Minimum widths in logical pixels, matching Tailwind and `globals.css`. */
 export const breakpoints = {
+  xs: 420,
   sm: 640,
   md: 768,
   lg: 1024,
@@ -165,6 +166,9 @@ export const breakpoints = {
 export const layout = {
   /** Content width used by every section (1440 − 2 × 96). */
   maxWidth: 1248,
+  /** Outer shell width (`maxWidth + 2 × shellGutter`). */
+  shellMaxWidth: 1296,
+  shellGutter: 24,
   /** Reading measure for long copy. */
   narrowWidth: 720,
   headerHeight: 84,
@@ -176,6 +180,7 @@ export const layout = {
 /** Shared component dimensions. */
 export const components = {
   buttonHeight: 48,
+  buttonRadius: radii.md,
   iconChip: 44,
   avatar: 48,
   dateTile: 52,
@@ -199,7 +204,7 @@ export const designTokens = {
 
 export type DesignTokens = typeof designTokens;
 
-/** CSS custom property names used by the web app. */
+/** CSS custom property names declared in `apps/web/app/globals.css`. */
 export const cssVariables = {
   "color-royal": colors.brand.royalBlue,
   "color-royal-dark": colors.brand.royalBlueDark,
@@ -207,9 +212,6 @@ export const cssVariables = {
   "color-gold-dark": colors.brand.goldDark,
   "color-navy": colors.brand.navy,
   "color-navy-soft": colors.brand.navySoft,
-  "color-azure": colors.brand.azure,
-  "color-sky-blue": colors.brand.skyBlue,
-  "color-white": colors.neutral.white,
   "color-paper": colors.neutral.paper,
   "color-surface": colors.neutral.surface,
   "color-surface-strong": colors.neutral.surfaceStrong,
@@ -218,21 +220,17 @@ export const cssVariables = {
   "color-line-dark": colors.neutral.borderOnDark,
   "color-body": colors.text.body,
   "color-muted": colors.text.muted,
-  "color-inverse": colors.text.inverse,
   "color-inverse-muted": colors.text.inverseMuted,
-  "color-on-gold": colors.text.onGold,
   "color-success": colors.semantic.success,
   "color-warning": colors.semantic.warning,
   "color-error": colors.semantic.error,
-  "color-info": colors.semantic.info,
-  "radius-xs": `${radii.sm}px`,
-  "radius-sm": `${radii.md}px`,
-  "radius-md": `${radii.lg}px`,
-  "radius-lg": `${radii.xl}px`,
-  "radius-xl": `${radii["2xl"]}px`,
-  "spacing-section": `${layout.sectionSpacingDesktop}px`,
-  "spacing-section-mobile": `${layout.sectionSpacingMobile}px`,
-  "layout-max-width": `${layout.maxWidth}px`,
+  "radius-card": `${components.cardRadius}px`,
+  "radius-button": `${components.buttonRadius}px`,
+  "breakpoint-xs": `${breakpoints.xs}px`,
+  "shell-max": `${layout.shellMaxWidth}px`,
+  "shell-gutter": `${layout.shellGutter}px`,
+  "header-height": `${layout.headerHeight}px`,
+  "content-max": `${layout.maxWidth}px`,
 } as const;
 
 export type CssVariables = typeof cssVariables;

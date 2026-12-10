@@ -20,14 +20,14 @@ This document records the design system used by `apps/web` and the tokens that `
 
 | Token | Value | Use |
 |---|---|---|
-| Royal Blue | `#17458F` | Primary actions, links, focus areas, brand blue band |
-| Gold | `#F7A81B` | Accent words, eyebrow rules, primary hero CTA, hover/focus ring |
-| Navy | `#082447` | Hero, impact, footer backgrounds and primary text |
+| Royal Blue | `#17458F` (`#123A78` hover) | Primary actions, links, focus areas, brand blue band |
+| Gold | `#F7A81B` (`#E59A12` hover) | Accent words, eyebrow rules, primary hero CTA, hover/focus ring |
+| Navy | `#082447` (`#0D2D55` soft surface) | Hero, impact, footer backgrounds and primary text |
 | Warm paper | `#F7F6F2` | Alternate section backgrounds |
-| Azure surface | `#EEF3FA` | Icon chips, date tiles, featured-news body |
-| Border | `#E2E5EA` | Card and rule borders |
+| Azure surface | `#EEF3FA` (`#DCE7F5` strong) | Icon chips, date tiles, featured-news body |
+| Border | `#E2E5EA` (`#CBD2DC` strong, `#26456B` on dark) | Card and rule borders |
 | Body text | `#4A5568` | Paragraph copy |
-| Muted text | `#5C6675` | Captions and secondary notes |
+| Muted text | `#5C6675` (`#C9D6E6` on dark) | Captions and secondary notes |
 
 Royal Blue and Gold match the official Rotary palette and the wireframe. Navy and the warm neutral are supporting values taken from the wireframe. The token file also carries Azure (`#0067A0`) and Sky Blue (`#00A2E0`) as published Rotary secondary colours, but they are **not used** on the homepage: the Rotary Brand Center could not be reached from the build environment, so re-verify them before using them in brand-critical artwork.
 
@@ -50,10 +50,10 @@ Weights in use: 400, 600, 700. Headings use 700 with tight tracking (`-0.02em`).
 - `spacing` — 4px base scale (`0`–`32`).
 - `radii` — `none` through `full`.
 - `shadows` — elevation objects with `offsetX`, `offsetY`, `blurRadius`, `spreadRadius`, `color`, portable to React Native shadow props.
-- `breakpoints` — `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1440.
-- `layout` — 1248px content width, 84px desktop header, 570px desktop hero, section spacing.
-- `components` — button height 48, icon chip 44, avatar 48, date tile 52, card radius 8.
-- `cssVariables` — the names mapped into `globals.css`.
+- `breakpoints` — `xs` 420, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1440.
+- `layout` — 1248px content width, 1296px shell width with 24px gutters, 84px desktop header, 570px desktop hero, section spacing.
+- `components` — button height 48, button radius 4, icon chip 44, avatar 48, date tile 52, card radius 8.
+- `cssVariables` — the exact CSS custom property names declared in `apps/web/app/globals.css`.
 
 ### Using the tokens in Expo
 
