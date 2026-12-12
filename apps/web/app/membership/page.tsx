@@ -59,6 +59,12 @@ export default function MembershipPage() {
             Membership application processing and account creation are not
             provided on this website.
           </p>
+          <Link
+            href="/login"
+            className="mt-5 inline-flex min-h-10 items-center text-[14px] font-semibold text-royal underline-offset-4 hover:underline"
+          >
+            Existing member sign in
+          </Link>
         </aside>
       </section>
 
