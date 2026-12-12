@@ -1,0 +1,74 @@
+
+import "server-only";
+
+import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sendInvitationAuthEmail } from "@/lib/invitation-email";
+import { createSupabaseEmailAuthClient } from "@/lib/supabase/email-auth";
+
+type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
+
+export async function recordInvitationDeliveryFailure(
+  admin: AdminClient,
+  invitationId: string,
+) {
+  const { error } = await admin.rpc("set_invitation_delivery_status", {
+    p_invitation_id: invitationId,
+    p_sent: false,
+  });
+
+  if (error) {
+    return {
+      error:
+        "Invitation delivery failed and its status could not be updated. Review the invitation in Supabase before retrying.",
+    };
+  }
+
+  return {
+    error:
+      "The invitation email could not be delivered. The invitation remains available to reissue. No existing Auth account was deleted.",
+  };
+}
+
+export async function deliverInvitation(
+  admin: AdminClient,
+  invitationId: string,
+  email: string,
+  redirectTo: string,
+  flow: "invite" | "magiclink" = "invite",
+) {
+  let deliveryFailed = false;
+
+  try {
+    const auth =
+      flow === "magiclink"
+        ? createSupabaseEmailAuthClient().auth
+        : admin.auth;
+
+    deliveryFailed = !(await sendInvitationAuthEmail(
+      auth,
+      flow,
+      email,
+      redirectTo,
+    ));
+  } catch {
+    deliveryFailed = true;
+  }
+
+  if (deliveryFailed) {
+    return recordInvitationDeliveryFailure(admin, invitationId);
+  }
+
+  const { error } = await admin.rpc("set_invitation_delivery_status", {
+    p_invitation_id: invitationId,
+    p_sent: true,
+  });
+
+  if (error) {
+    return {
+      error:
+        "The invitation email was accepted by the provider, but delivery state could not be recorded. Do not retry until the invitation is reviewed.",
+    };
+  }
+
+  return { error: null };
+}

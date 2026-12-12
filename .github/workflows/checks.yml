@@ -23,6 +23,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Web unit tests
+        run: pnpm --filter web test
       - name: Build Next.js
         run: pnpm --filter web build
       - name: Export mobile bundles

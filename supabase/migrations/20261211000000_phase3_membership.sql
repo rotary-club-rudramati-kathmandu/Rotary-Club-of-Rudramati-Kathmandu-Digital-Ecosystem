@@ -704,7 +704,8 @@ begin
     raise exception using errcode = '42501', message = 'self_approval_forbidden';
   end if;
 
-  if p_decision not in ('approved', 'rejected', 'revoked')
+  if p_decision is null
+     or p_decision not in ('approved', 'rejected', 'revoked')
      or (p_reason is not null and char_length(p_reason) > 1000) then
     raise exception using errcode = '22023', message = 'invalid_decision';
   end if;
@@ -729,7 +730,8 @@ begin
     end if;
 
     if p_decision = 'approved' then
-      v_status := 'active';
+      v_status := 'active'::public.membership_status;
+
       update public.member_profiles
       set status = v_status,
           approved_at = now(),
@@ -738,7 +740,8 @@ begin
           rejected_by = null
       where id = p_member_id;
     else
-      v_status := 'rejected';
+      v_status := 'rejected'::public.membership_status;
+
       update public.member_profiles
       set status = v_status,
           rejected_at = now(),
@@ -752,10 +755,15 @@ begin
       raise exception using errcode = 'P0001', message = 'membership_already_revoked';
     end if;
 
-    v_status := 'revoked';
+    v_status := 'revoked'::public.membership_status;
+
     update public.member_profiles
     set role = 'member',
-        status = v_status
+        status = v_status,
+        approved_at = null,
+        approved_by = null,
+        rejected_at = null,
+        rejected_by = null
     where id = p_member_id;
   end if;
 
@@ -929,12 +937,13 @@ begin
     'active',
     now()
   )
-  on conflict (id) do update
-  set email = excluded.email,
-      role = 'super_admin',
-      status = 'active',
-      approved_at = now(),
-      approved_by = null;
+  on conflict (id) do nothing;
+
+  if not found then
+    raise exception using
+      errcode = 'P0001',
+      message = 'member_profile_already_exists';
+  end if;
 
   insert into public.platform_bootstrap (singleton, super_admin_id)
   values (true, v_auth_user.id);

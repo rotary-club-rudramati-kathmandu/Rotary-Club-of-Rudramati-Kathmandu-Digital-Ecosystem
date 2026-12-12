@@ -15,6 +15,8 @@ const openSans = Open_Sans({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 const siteOrigin = siteUrl ? new URL(siteUrl) : undefined;
 
+const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+
 if (
   process.env.NODE_ENV === "production" &&
   siteOrigin &&
@@ -22,9 +24,14 @@ if (
     ["localhost", "127.0.0.1", "[::1]"].includes(siteOrigin.hostname) ||
     siteOrigin.hostname.endsWith(".localhost"))
 ) {
-  throw new Error(
-    "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
-  );
+  // A local production build needs a loopback URL. Runtime code still rejects
+  // it through getSiteOrigin(), so a deployed build cannot send links to a
+  // developer machine.
+  if (!isProductionBuild) {
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
+    );
+  }
 }
 
 const socialImageUrl = siteOrigin
