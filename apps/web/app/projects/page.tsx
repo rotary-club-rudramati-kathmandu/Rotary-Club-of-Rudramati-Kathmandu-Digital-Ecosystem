@@ -31,11 +31,6 @@ export default function ProjectsPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-[12px] leading-relaxed text-muted">
-          Project photographs are not displayed while authorization is pending.
-          Their source URLs and status are recorded in the Phase 2 image
-          manifest.
-        </p>
       </section>
     </main>
   );

@@ -1,6 +1,6 @@
 import { hero } from "@/content/homepage";
 import { ButtonLink } from "../ui/button-link";
-import { ImagePlaceholder } from "../site/image-placeholder";
+import Image from "next/image";
 
 export function Hero() {
   return (
@@ -28,7 +28,14 @@ export function Hero() {
         </div>
 
         <div className="relative min-h-[300px] bg-surface sm:min-h-[360px] xl:min-h-[570px]">
-          <ImagePlaceholder className="absolute inset-0" />
+          <Image
+            src="/images/phase-2/projects/bhotekoshi-flood-relief-september-gallery.jpg"
+            alt="Bhotekoshi flood relief distribution by Rotary Club of Rudramati Kathmandu"
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 53.5vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </section>

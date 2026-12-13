@@ -117,13 +117,6 @@ export default function LeadershipPage() {
           </ul>
         </div>
       </section>
-
-      <section className="shell py-8">
-        <p className="text-[12px] leading-relaxed text-muted">
-          Names and roles follow the club’s public website. Portraits are
-          omitted until reuse permission and individual consent are confirmed.
-        </p>
-      </section>
     </main>
   );
 }

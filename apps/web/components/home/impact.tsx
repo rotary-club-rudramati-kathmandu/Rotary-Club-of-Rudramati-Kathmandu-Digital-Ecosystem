@@ -1,6 +1,6 @@
 import { impact } from "@/content/homepage";
 import { ArrowLink } from "../ui/arrow-link";
-import { ImagePlaceholder } from "../site/image-placeholder";
+import Image from "next/image";
 
 export function Impact() {
   return (
@@ -8,7 +8,13 @@ export function Impact() {
       <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-[60px]">
         <figure>
           <div className="relative aspect-[600/370] overflow-hidden rounded-card bg-navy-soft">
-            <ImagePlaceholder className="absolute inset-0" />
+            <Image
+              src="/images/phase-2/projects/library-training-gallery.jpg"
+              alt="Library training programme by Rotary Club of Rudramati Kathmandu"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
           </div>
         </figure>
 
