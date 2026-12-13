@@ -1,6 +1,6 @@
+import Image from "next/image";
 import { hero } from "@/content/homepage";
 import { ButtonLink } from "../ui/button-link";
-import { ImagePlaceholder } from "../site/image-placeholder";
 
 export function Hero() {
   return (
@@ -28,7 +28,15 @@ export function Hero() {
         </div>
 
         <div className="relative min-h-[300px] bg-surface sm:min-h-[360px] xl:min-h-[570px]">
-          <ImagePlaceholder className="absolute inset-0" />
+          <Image
+            src={hero.image.src}
+            alt={hero.image.alt}
+            fill
+            priority
+            fetchPriority="high"
+            sizes="(max-width: 1280px) 100vw, 53vw"
+            className="absolute inset-0 size-full object-cover"
+          />
         </div>
       </div>
     </section>

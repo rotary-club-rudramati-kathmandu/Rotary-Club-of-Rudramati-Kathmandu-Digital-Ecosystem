@@ -22,7 +22,7 @@ This folder is the Phase 2 content source of truth. `content.json` contains the 
 - Treat a fact as verified only when a source URL is recorded in `content.json` and [sources.md](./sources.md).
 - Keep missing information labelled `CONTENT NEEDED`; do not fill gaps with plausible-sounding copy.
 - Metrics are not carried over from the club homepage because its text and live display disagreed during research.
-- Officially hosted project photos and board portraits are retained in `pending-permission/`, outside the web-served assets, with their original URLs and rights status recorded. They are not rendered by the site until the club confirms permission and any required consent.
+- The club-authorized project photographs and board portraits are stored in `apps/web/public/images/phase-2/` and used by the public website. Their original source URLs and descriptions are documented in the image manifest.
 - The official events page listed zero active events when checked. Past projects are shown as activities, not as upcoming events.
 - The official club site exposed no separate news archive. News pages are limited to dated, official project reports and labelled as project updates.
 - No account, membership application, payment or other backend flow is part of Phase 2.
