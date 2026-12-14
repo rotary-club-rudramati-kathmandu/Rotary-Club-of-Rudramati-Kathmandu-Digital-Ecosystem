@@ -28,3 +28,10 @@ web-build/
 
 # Local OpenCode configuration (contains private API keys)
 opencode.json
+
+# Cloudflare local development secrets
+.dev.vars*
+
+# OpenNext / Cloudflare Workers local build output
+.open-next/
+.wrangler/

@@ -4,6 +4,11 @@ import { colors } from "@rotary/shared";
 import { site } from "@/content/homepage";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import {
+  isPublicHttpsOrigin,
+  parseConfiguredSiteUrl,
+  requiresPublicSiteOrigin,
+} from "@/lib/site-origin";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -12,26 +17,19 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-const siteOrigin = siteUrl ? new URL(siteUrl) : undefined;
-
-const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+const siteOrigin = parseConfiguredSiteUrl();
 
 if (
-  process.env.NODE_ENV === "production" &&
+  requiresPublicSiteOrigin() &&
   siteOrigin &&
-  (siteOrigin.protocol !== "https:" ||
-    ["localhost", "127.0.0.1", "[::1]"].includes(siteOrigin.hostname) ||
-    siteOrigin.hostname.endsWith(".localhost"))
+  !isPublicHttpsOrigin(siteOrigin)
 ) {
-  // A local production build needs a loopback URL. Runtime code still rejects
-  // it through getSiteOrigin(), so a deployed build cannot send links to a
-  // developer machine.
-  if (!isProductionBuild) {
-    throw new Error(
-      "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
-    );
-  }
+  // Local production builds and the Wrangler preview may use a loopback URL.
+  // A deployed Worker has no NEXTJS_ENV=development binding, so it still
+  // requires a public HTTPS origin.
+  throw new Error(
+    "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
+  );
 }
 
 const socialImageUrl = siteOrigin

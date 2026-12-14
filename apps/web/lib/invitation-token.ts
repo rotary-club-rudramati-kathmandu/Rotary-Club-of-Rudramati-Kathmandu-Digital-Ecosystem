@@ -2,6 +2,11 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
+import {
+  isPublicHttpsOrigin,
+  requiresPublicSiteOrigin,
+} from "@/lib/site-origin";
+
 export function createInvitationToken() {
   const token = randomBytes(32).toString("base64url");
   return {
@@ -15,26 +20,19 @@ export function hashInvitationToken(token: string) {
 }
 
 export function getSiteOrigin() {
+  const requirePublicOrigin = requiresPublicSiteOrigin();
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const siteUrl =
     configuredUrl ??
-    (process.env.NODE_ENV === "production"
-      ? ""
-      : "http://127.0.0.1:3000");
+    (requirePublicOrigin ? "" : "http://127.0.0.1:3000");
 
   if (!siteUrl) {
     throw new Error("NEXT_PUBLIC_SITE_URL must be configured in production.");
   }
 
   const parsedUrl = new URL(siteUrl);
-  const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-  if (
-    process.env.NODE_ENV === "production" &&
-    (parsedUrl.protocol !== "https:" ||
-      localHosts.has(parsedUrl.hostname) ||
-      parsedUrl.hostname.endsWith(".localhost"))
-  ) {
+  if (requirePublicOrigin && !isPublicHttpsOrigin(parsedUrl)) {
     throw new Error("NEXT_PUBLIC_SITE_URL must use a public HTTPS origin.");
   }
 

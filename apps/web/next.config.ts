@@ -4,17 +4,49 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // Auth emails redirect to NEXT_PUBLIC_SITE_URL, which is http://127.0.0.1:3001
-  // for local development. Next.js blocks dev assets for hosts other than
-  // localhost unless they are listed here, and a blocked asset means the
+  experimental: {
+    // Restoring a partially prerendered page inflates the resume data cache
+    // with `maxOutputLength = 5 * maxPostponedStateSize` (500 MB by default).
+    // workerd rejects any limit above 128 MiB, so the resume fails and Next
+    // falls back to a runtime render that does not settle on workerd. Storing
+    // the resume data as raw JSON avoids `inflateSync` entirely.
+    disableResumeDataCacheCompression: true,
+  },
+  // Auth emails redirect to NEXT_PUBLIC_SITE_URL. For local development that is
+  // usually http://localhost:3000. Next.js blocks dev assets for hosts other
+  // than localhost unless they are listed here, and a blocked asset means the
   // callback page never hydrates, so invitation and recovery links stall.
   allowedDevOrigins: ["127.0.0.1"],
   transpilePackages: ["@rotary/shared"],
   async headers() {
+    const isProduction = process.env.NODE_ENV === "production";
+
     return [
       {
-        // Callback and recovery URLs carry access tokens in the fragment and,
-        // after a PKCE exchange, a one-time code. Never leak them by referrer.
+        // Baseline protections for every route. A strict Content-Security-Policy
+        // is intentionally not set here; it needs a nonce-based rollout with the
+        // Next.js runtime and must be verified before enabling.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+          ...(isProduction
+            ? [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000; includeSubDomains",
+                },
+              ]
+            : []),
+        ],
+      },
+      {
+        // Callback and recovery URLs carry access tokens in the fragment. Never
+        // leak them by referrer or allow search engines to index these routes.
         source: "/auth/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
