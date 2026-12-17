@@ -1,39 +1,22 @@
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-const LOCAL_PREVIEW_NEXTJS_ENV = "development";
 const PRODUCTION_BUILD_PHASE = "phase-production-build";
 
 type DeploymentEnvironment = {
   NODE_ENV?: string;
   NEXT_PHASE?: string;
-  NEXTJS_ENV?: string;
 };
 
 /**
- * OpenNext copies Worker string bindings into `process.env` before importing
- * the Next.js handler. `NEXTJS_ENV=development` is supplied by `.dev.vars`
- * during a Wrangler local preview and is not deployed with the Worker, so its
- * presence distinguishes the local preview from a production deployment.
- */
-export function isLocalOpenNextPreview(
-  env: DeploymentEnvironment = process.env,
-) {
-  return env.NEXTJS_ENV === LOCAL_PREVIEW_NEXTJS_ENV;
-}
-
-/**
- * Production deployments must use a public HTTPS site URL. Local production
- * builds may use a loopback URL, and the Wrangler preview is identified by
- * OpenNext's development environment binding.
+ * Deployed production runtimes must use a public HTTPS site URL. Local
+ * production builds (`next build`) may use a loopback URL so metadata/sitemap
+ * generation can run without production secrets. Development servers do not
+ * require a public origin.
  */
 export function requiresPublicSiteOrigin(
   env: DeploymentEnvironment = process.env,
 ) {
-  return (
-    env.NODE_ENV === "production" &&
-    env.NEXT_PHASE !== PRODUCTION_BUILD_PHASE &&
-    !isLocalOpenNextPreview(env)
-  );
+  return env.NODE_ENV === "production" && env.NEXT_PHASE !== PRODUCTION_BUILD_PHASE;
 }
 
 /**

@@ -1,8 +1,9 @@
 # Deployment and Operations
 
-**Status:** Cloudflare Workers with OpenNext is the selected deployment architecture. The initial public address will use a `workers.dev` subdomain, with a custom domain planned later. Deployment configuration, production credentials, and preview verification remain pending.
+**Status:** Vercel is the selected hosting platform for the Next.js web app (`apps/web`). Vercel project setup, production credentials, Supabase Auth URL configuration for deployed origins, and preview/production verification remain pending.
 
-See the [deployment readiness runbook](../../../docs/deployment-readiness.md)
+See the [Vercel deployment runbook](../../../docs/deployment/vercel-deployment.md)
+and [deployment readiness runbook](../../../docs/deployment-readiness.md)
 for the current status matrix, environment variables, hosted Supabase setup,
 migration order, verification checklist, and rollback guidance.
 
@@ -10,18 +11,20 @@ migration order, verification checklist, and rollback guidance.
 
 The current web app is **not a static export**. It uses server actions,
 HttpOnly cookies, route handlers, request-time redirects, Cache Components, and
-Partial Prefetching. A static Cloudflare Pages export would not support the
-member area.
+Partial Prefetching.
 
-Cloudflare Workers with the OpenNext adapter is the selected deployment
-architecture. Configuration and deployment still need to be completed.
+Vercel is the selected deployment platform. The monorepo app should be
+configured in Vercel with Root Directory `apps/web`, Next.js preset, pnpm, and
+Node 24.x compatibility. Vercel GitHub integration handles Preview and
+Production deployments; GitHub Actions remains for quality checks.
 
-Before production release, deploy a preview and verify sign-in, sign-out,
-invitation callback, password recovery, cookies, server actions, and protected
-routes. Do not consider compatibility confirmed until these tests pass.
+Before production release, deploy a Vercel Preview and verify sign-in,
+sign-out, invitation callback, password recovery, cookies, server actions, and
+protected routes. Do not consider compatibility confirmed until these tests
+pass.
 
-The initial deployment will use a `workers.dev` address. A custom domain can
-be configured after the initial deployment is verified.
+Initial production validation may use the default Vercel domain. A custom
+domain can be configured later (manual DNS/Vercel/Supabase Auth URL updates).
 
 ## Backend
 
@@ -36,12 +39,13 @@ be configured after the initial deployment is verified.
 
 Before production launch, document and verify:
 
-- local development and existing hosted Supabase environment separation,
-- secret management and rotation,
+- local development, Vercel Preview, and Vercel Production environment separation,
+- Vercel environment variable/secret management and rotation,
+- Supabase Auth redirect URLs/Site URL configuration for deployed origins,
 - database backup schedule and an independent backup destination,
 - restore testing and the recovery procedure,
-- usage and quota monitoring,
-- deployment and rollback procedure,
+- usage and quota monitoring (Supabase/Vercel),
+- deployment and rollback procedure (Vercel rollback + Git revert),
 - incident ownership and account-access recovery.
 
 Do not place production credentials in the repository or in client-side

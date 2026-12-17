@@ -36,27 +36,21 @@ The public site serves `robots.txt` and `sitemap.xml` when
 require a public HTTPS origin; local builds and previews may use a loopback
 origin.
 
-## Cloudflare Workers preview
+## Local production preview
 
 ```sh
-pnpm --filter web preview
+pnpm --filter web build
+pnpm --filter web start
 ```
 
-The preview builds with the OpenNext adapter and runs in Wrangler. Put
-`NEXTJS_ENV=development` in `apps/web/.dev.vars` (git-ignored) so a local
-preview may use a loopback `NEXT_PUBLIC_SITE_URL`. Never set `NEXTJS_ENV` in a
-deployed Worker; production requires a public HTTPS `NEXT_PUBLIC_SITE_URL` and
-rejects loopback or non-HTTPS origins.
-
-The OpenNext config uses the read-only static-assets incremental cache, which
-is enough for the prerendered public site and per-request member routes. Add the
-R2 incremental cache and a tag cache before enabling ISR or on-demand
-revalidation. See the [deployment readiness runbook](../../docs/deployment-readiness.md).
+For local development, use `pnpm dev:web` from the repo root (or `pnpm --filter web dev`). Use a local `.env.local` based on `.env.example`.
 
 ## Hosting
 
-This app is not a static export. It uses server actions, HttpOnly cookies, route handlers, and request-time redirects. The selected deployment architecture is Cloudflare Workers with the OpenNext adapter. The initial deployment will use a workers.dev address; a custom domain can be configured later.
+This app is not a static export. It uses server actions, HttpOnly cookies, route handlers, request-time redirects, and middleware/proxy. The selected hosting platform is **Vercel**.
 
-Complete the OpenNext configuration and verify authentication, cookies, server actions, and protected routes in a preview deployment before production. Continue using the existing hosted Supabase project. Inspect its migration history and obtain explicit approval before applying only missing migrations. Configure production SMTP in the existing Supabase project under Auth SMTP settings.
+Deploy the `apps/web` app from the existing monorepo with Vercel Root Directory set to `apps/web`, Next.js preset, pnpm, and Node 24.x compatibility. Vercel handles Preview and Production deployments through GitHub integration.
 
-See the [deployment readiness runbook](../../docs/deployment-readiness.md) and the [deployment plan](../../rotary-monorepo-v1-docs/docs/08-deployment-and-operations/README.md).
+Before production release, verify authentication, cookies, server actions, protected routes, invitation/recovery callbacks, and `/auth/complete-session` on a Vercel Preview deployment. Continue using the existing hosted Supabase project. Inspect its migration history and obtain explicit approval before applying only missing migrations. Configure production SMTP in the existing Supabase project under Auth SMTP settings.
+
+See the [Vercel deployment runbook](../../docs/deployment/vercel-deployment.md), [deployment readiness runbook](../../docs/deployment-readiness.md), and [deployment plan](../../rotary-monorepo-v1-docs/docs/08-deployment-and-operations/README.md).

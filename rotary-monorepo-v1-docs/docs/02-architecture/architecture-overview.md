@@ -35,11 +35,11 @@ Both applications use the same Supabase project and central PostgreSQL database.
 
 ## 3. Hosting direction
 
-- Web hosting target: Cloudflare Pages, subject to validating Next.js static-export compatibility with the selected routing, rendering, authentication, and admin requirements.
+- Web hosting target: **Vercel** for `apps/web` (Next.js, monorepo root directory `apps/web`), using Vercel GitHub integration for Preview and Production deployments.
 - Mobile development and builds: Expo tooling; EAS services are optional and subject to their current free-tier limits.
-- Supabase hosts the initial backend services.
+- Supabase hosts the backend services (existing project).
 
-Do not assume that every Next.js feature works with static export. Before deployment design is finalized, identify which pages are static, which need client-side data, and whether any server-rendered or server-only routes are required. If the product needs Next.js server runtime features, select a compatible host and evaluate its commercial terms rather than forcing static export.
+The web app is not a static export. It uses server routes/actions, cookie-based auth, and middleware/proxy. Deployment configuration must preserve Node 24/pnpm compatibility and keep Supabase secrets server-only. Cloudflare Pages/Workers was evaluated earlier but is not the selected application hosting target (see ADR-0002).
 
 ## 4. Data and security principles
 

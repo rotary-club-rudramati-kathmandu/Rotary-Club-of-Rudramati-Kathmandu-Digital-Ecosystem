@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  isLocalOpenNextPreview,
   isPublicHttpsOrigin,
   parseConfiguredSiteUrl,
   requiresPublicSiteOrigin,
@@ -10,32 +9,6 @@ import {
 
 test("a deployed production runtime requires a public site origin", () => {
   assert.equal(requiresPublicSiteOrigin({ NODE_ENV: "production" }), true);
-  assert.equal(
-    requiresPublicSiteOrigin({
-      NODE_ENV: "production",
-      NEXTJS_ENV: "production",
-    }),
-    true,
-  );
-});
-
-test("the Wrangler preview is identified by NEXTJS_ENV=development", () => {
-  assert.equal(isLocalOpenNextPreview({ NEXTJS_ENV: "development" }), true);
-  assert.equal(
-    requiresPublicSiteOrigin({
-      NODE_ENV: "production",
-      NEXTJS_ENV: "development",
-    }),
-    false,
-  );
-});
-
-test("other OpenNext environment modes are not treated as local previews", () => {
-  assert.equal(isLocalOpenNextPreview({ NEXTJS_ENV: "test" }), false);
-  assert.equal(
-    requiresPublicSiteOrigin({ NODE_ENV: "production", NEXTJS_ENV: "test" }),
-    true,
-  );
 });
 
 test("a local production build may use a loopback site origin", () => {

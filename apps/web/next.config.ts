@@ -7,9 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Restoring a partially prerendered page inflates the resume data cache
     // with `maxOutputLength = 5 * maxPostponedStateSize` (500 MB by default).
-    // workerd rejects any limit above 128 MiB, so the resume fails and Next
-    // falls back to a runtime render that does not settle on workerd. Storing
-    // the resume data as raw JSON avoids `inflateSync` entirely.
+    // This was originally added as a workaround for a workerd/OpenNext runtime
+    // limit during Cloudflare evaluation. Keep it unchanged for now to avoid a
+    // caching/resume behavior change during the Vercel hosting migration;
+    // verify removal separately if/when runtime behavior is confirmed on Vercel.
     disableResumeDataCacheCompression: true,
   },
   // Auth emails redirect to NEXT_PUBLIC_SITE_URL. For local development that is

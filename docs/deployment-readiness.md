@@ -7,6 +7,7 @@ of scope.
 
 Related documents:
 
+- [Vercel deployment runbook](deployment/vercel-deployment.md)
 - [Phase 3 authentication and membership](phase-3-auth-membership.md)
 - [Deployment and operations direction](../rotary-monorepo-v1-docs/docs/08-deployment-and-operations/README.md)
 - [Security and permissions](../rotary-monorepo-v1-docs/docs/06-security-and-permissions/README.md)
@@ -23,15 +24,15 @@ Related documents:
 | Membership authorization | Complete | RLS plus security-definer functions; service-role helpers are revoked from clients. |
 | Database regression tests | Complete | Four pgTAP suites cover membership, invitation lifecycle, reissue cooldown, and Super Admin authorization. |
 | Local database test repeatability | Complete | The membership suite clears pre-existing membership state inside its transaction. |
-| Hosting target | Configuration and verification pending | Cloudflare Workers with OpenNext is the selected deployment architecture. Initial deployment will use a workers.dev address; custom domain configuration comes later. Preview compatibility and the complete authentication flow must still be verified. |
+| Hosting target | Configuration and verification pending | Vercel is the selected hosting platform for `apps/web` (Next.js, monorepo Root Directory `apps/web`). Initial production can use the default Vercel domain; custom domain configuration comes later. Preview compatibility and the complete authentication flow must still be verified. |
 | Hosted Supabase project | Requires configuration | Apply migrations, Auth settings, redirect URLs, SMTP, and templates to the hosted project. |
 | Production email (SMTP) | Requires configuration | Supabase's default email service is not a production mail service. |
 | Production secrets | Requires configuration | Set public Supabase values and server-only service-role key; use a secret manager. |
 | Initial Super Admin bootstrap | Requires manual verification | Requires a verified Auth account and the one-time bootstrap secret. Remove the secret after success. |
 | Backup and restore | Requires configuration | Configure schedule, independent destination, and a tested restore procedure. |
-| Monitoring and quotas | Requires configuration | Define ownership and alerts for Supabase, email, and Cloudflare Workers usage. |
+| Monitoring and quotas | Requires configuration | Define ownership and alerts for Supabase, email, and Vercel usage/logs. |
 | Rollback procedure | Requires configuration | Document application rollback and database migration rollback/forward-fix policy. |
-| Browser end-to-end tests | Requires manual verification | Automated tests cover units and the database; run the real invitation and recovery flows on the Cloudflare Workers preview deployment. |
+| Browser end-to-end tests | Requires manual verification | Automated tests cover units and the database; run the real invitation and recovery flows on a Vercel Preview deployment. |
 | Public enquiry backend | Not applicable | The public site intentionally uses `mailto:` and sends no form data. |
 | Mobile member features | Not applicable | The Expo app is still a starter and is outside this deployment scope. |
 | Payments or public self-signup | Not applicable | Explicitly out of scope for Phase 3. |
@@ -44,58 +45,50 @@ It cannot be exported as a static site with working member authentication.
 
 ## Selected deployment architecture
 
-Cloudflare Workers with the OpenNext adapter is the selected hosting
-architecture. The initial public address will use a Cloudflare `workers.dev`
-subdomain; a custom domain can be configured later.
+Vercel is the selected hosting platform for the Next.js web application
+(`apps/web`). The repository is a pnpm monorepo and the app is deployed as a
+standard Next.js application (not a static export).
 
-The application is not a static export. It uses Cache Components, Partial
-Prefetching, server actions, HttpOnly cookies, route handlers, and a
-proxy/middleware layer. OpenNext configuration and deployment remain to be
-completed and verified.
+The application uses Cache Components, Partial Prefetching, server actions,
+HttpOnly cookies, route handlers, and proxy/middleware. These features are
+compatible with Vercel's Next.js runtime, but Preview compatibility must still
+be verified before production release.
 
-Before production release, deploy a preview and verify sign-in, sign-out,
-invitation callback, password recovery, `/auth/complete-session`, cookies,
-server actions, and protected routes. Do not treat compatibility as confirmed
-until these tests pass.
+### Vercel project configuration (manual)
 
-Do not switch to a static-only deployment; that would require redesigning the
-member area.
+- Root Directory: `apps/web`
+- Framework Preset: Next.js
+- Package Manager: pnpm
+- Install Command: Vercel default preferred (verify; use `pnpm install --frozen-lockfile` only if explicitly needed)
+- Build Command: Vercel default `next build` preferred (verify; do not add custom command unless required)
+- Output Directory: Next.js default (`.next`)
+- Node.js version: align with repo (`.nvmrc` / `package.json` engines, Node 24.x)
+- Production branch: confirm configured branch in Vercel/GitHub (current repo default is `main`)
 
-### Cloudflare Workers runtime configuration
+### Vercel runtime configuration notes
 
-`apps/web/open-next.config.ts` uses the read-only Workers Static Assets
-incremental cache. Cache Components needs an incremental cache on workerd; with
-none configured, every route forces a runtime render that does not complete.
-The static-assets cache serves the routes prerendered at build time.
+`apps/web/next.config.ts` keeps `cacheComponents` and
+`experimental.partialPrefetching` enabled (the existing project configuration).
+It also keeps `experimental.disableResumeDataCacheCompression` unchanged for
+now because it was previously added during an earlier Cloudflare/OpenNext evaluation to avoid a workerd resume-data limit; Cloudflare is not the deployment target. Removing it is a behavior change and must be verified
+separately before changing.
 
-That cache cannot persist ISR output, `"use cache"` entries, or tag-based
-revalidation. The public routes are prerendered and the member and
-administration routes render per request through `connection()`, so the
-read-only cache is sufficient for the initial release. Before enabling ISR or
-depending on `revalidatePath`/`revalidateTag` invalidation in production,
-configure the R2 incremental cache and a tag cache (D1 or Durable Objects) as
-described in the OpenNext Cloudflare caching documentation. Treat that as a
-required follow-up, not an optional optimization.
+Do not enable additional caching/revalidation features as part of this hosting
+migration.
 
-`apps/web/next.config.ts` sets `experimental.disableResumeDataCacheCompression`.
-Next.js otherwise inflates the resume data cache with a `maxOutputLength` of
-five times the postponed-state size (500 MB by default). workerd rejects any
-value above 128 MiB, so partially prerendered pages fall back to a runtime
-render that does not settle. Keep this flag while the app targets Cloudflare
-Workers.
+### Local development versus deployed environments
 
-### Local preview versus production
-
-A Wrangler local preview reads `apps/web/.dev.vars`, which sets
-`NEXTJS_ENV=development` and is git-ignored. The app uses that value to allow a
-loopback `NEXT_PUBLIC_SITE_URL` during local preview. Do not set `NEXTJS_ENV`
-in a deployed Worker: without it, a production runtime requires
-`NEXT_PUBLIC_SITE_URL` to be a public HTTPS origin and rejects loopback or
-non-HTTPS values.
+- Local development uses `.env.local` and the local Next.js dev server.
+- Vercel Preview/Production environment variables are configured in Vercel
+  Project Settings (manual).
+- A local production build may use a loopback `NEXT_PUBLIC_SITE_URL` when
+  `NEXT_PHASE=phase-production-build`; deployed production runtimes must use a
+  public HTTPS `NEXT_PUBLIC_SITE_URL`.
+- Do not store production secrets in `.env` files, source control, or CI logs.
 
 ## Environment variables
 
-Set these in the Cloudflare Workers environment, not in source control.
+Set these in the Vercel project environment (Preview/Production as appropriate), not in source control.
 
 | Variable | Exposure | Required | Purpose |
 | --- | --- | --- | --- |
@@ -147,8 +140,8 @@ assume a local change updated the hosted project.
 
 ## Deployment sequence
 
-1. Configure the production environment variables in Cloudflare Workers.
-2. Deploy the web app from the reviewed commit using the OpenNext Cloudflare adapter and the initial workers.dev address. Configure a custom domain later, after the initial deployment is verified.
+1. Configure the Production environment variables in Vercel (and Preview as needed).
+2. Deploy the reviewed commit via Vercel (Preview first, then Production from the configured production branch). Configure a custom domain later, after the initial deployment is verified.
 3. Confirm the public site loads over HTTPS and sends the expected security
    headers.
 4. Confirm `https://<origin>/robots.txt` and `https://<origin>/sitemap.xml`
@@ -168,7 +161,7 @@ assume a local change updated the hosted project.
    Never run this from browser JavaScript. The database singleton rejects a
    second bootstrap.
 7. Sign in as the Super Admin and confirm `/admin/members` loads.
-8. Remove `SUPER_ADMIN_BOOTSTRAP_TOKEN` from the Cloudflare Workers environment
+8. Remove `SUPER_ADMIN_BOOTSTRAP_TOKEN` from the Vercel environment
    and redeploy.
 9. Complete the manual verification checklist below.
 
@@ -216,10 +209,10 @@ with a controlled test account.
 ### Operations
 
 - [ ] A database backup exists and a restore has been tested.
-- [ ] Cloudflare Workers logs do not contain tokens, cookies, service-role
+- [ ] Vercel/runtime logs do not contain tokens, cookies, service-role
       keys, or email addresses from auth callback failures.
-- [ ] Monitoring alerts cover Supabase usage, email failures, and Cloudflare
-      Workers errors.
+- [ ] Monitoring alerts cover Supabase usage, email failures, and Vercel
+      function/runtime errors.
 - [ ] The rollback path is documented and has been exercised in a preview.
 
 ## Rollback and recovery
