@@ -1,4 +1,4 @@
-import { footer, site } from "@/content/homepage";
+import { clubContent, footer, site } from "@/content/homepage";
 import { BrandMark } from "./ui/brand-mark";
 import { CopyrightYear } from "./ui/copyright-year";
 
@@ -12,6 +12,12 @@ export function SiteFooter() {
             <p className="mt-5 text-[14px] leading-relaxed text-inverse-muted">
               {footer.contactNote}
             </p>
+            <a
+              href={`mailto:${clubContent.club.contact.email}`}
+              className="mt-3 inline-block text-[14px] font-semibold text-white underline-offset-4 hover:text-gold hover:underline"
+            >
+              {clubContent.club.contact.email}
+            </a>
           </div>
 
           <div>
@@ -31,8 +37,9 @@ export function SiteFooter() {
               ))}
             </ul>
             <p className="mt-6 text-[13px] leading-relaxed text-inverse-muted">
-              Social links and verified contact details will be added once
-              supplied by the club.
+              <a href="/contact" className="underline underline-offset-4">
+                Contact and visit information
+              </a>
             </p>
           </div>
         </div>

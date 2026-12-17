@@ -11,15 +11,11 @@ export function Impact() {
             <Image
               src={impact.image.src}
               alt={impact.image.alt}
-              width={impact.image.width}
-              height={impact.image.height}
+              fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="size-full object-cover"
             />
           </div>
-          <figcaption className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-muted">
-            {impact.caption}
-          </figcaption>
         </figure>
 
         <div>

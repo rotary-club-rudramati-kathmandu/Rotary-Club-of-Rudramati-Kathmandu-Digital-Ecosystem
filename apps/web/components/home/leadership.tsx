@@ -19,20 +19,33 @@ export function Leadership() {
               className="rounded-card border border-line bg-white p-6 shadow-card"
             >
               <div className="flex items-start gap-4">
-                <Image
-                  src="/icons/avatar-placeholder.svg"
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="size-12 shrink-0"
-                />
+                {role.image ? (
+                  <Image
+                    src={role.image}
+                    alt={`Portrait of ${role.title}`}
+                    width={48}
+                    height={48}
+                    className="size-12 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-royal"
+                  >
+                    {role.title
+                      .split(" ")
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("")}
+                  </span>
+                )}
                 <div>
-                  <h3 className="text-[17px] font-bold leading-snug text-navy">
+                  <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-royal">
+                    {role.role}
+                  </p>
+                  <h3 className="mt-1 text-[17px] font-bold leading-snug text-navy">
                     {role.title}
                   </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-body">
-                    {role.description}
-                  </p>
                 </div>
               </div>
             </li>
@@ -40,8 +53,12 @@ export function Leadership() {
         </ul>
 
         <p className="mt-6 text-[13px] text-muted">
-          Board designations change each Rotary year and are kept separate from
-          system roles.
+          <a
+            href="/leadership"
+            className="font-semibold text-royal underline-offset-4 hover:underline"
+          >
+            View the full 2026–27 board
+          </a>
         </p>
       </div>
     </section>

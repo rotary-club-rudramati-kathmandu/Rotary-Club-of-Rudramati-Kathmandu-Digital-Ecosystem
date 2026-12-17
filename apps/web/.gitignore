@@ -33,9 +33,20 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
-# vercel
+
+# Local development secrets / local runtime artifacts (do not commit)
+.dev.vars*
+
+# Vercel local state
 .vercel
+
+# Local adapter/build artifacts
+.open-next/
+.wrangler/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Keep the environment template under version control
+!.env.example

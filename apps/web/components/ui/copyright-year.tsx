@@ -1,15 +1,26 @@
-import { cacheLife } from "next/cache";
+"use client";
+
+import { useSyncExternalStore } from "react";
 
 type CopyrightYearProps = {
   className?: string;
   clubName: string;
 };
 
-export async function CopyrightYear({ className, clubName }: CopyrightYearProps) {
-  "use cache";
-  cacheLife("days");
+function subscribe() {
+  return () => {};
+}
 
-  const year = new Date().getFullYear();
+function getYear() {
+  return new Date().getFullYear();
+}
+
+function getServerYear() {
+  return 2026;
+}
+
+export function CopyrightYear({ className, clubName }: CopyrightYearProps) {
+  const year = useSyncExternalStore(subscribe, getYear, getServerYear);
 
   return (
     <p className={className}>
