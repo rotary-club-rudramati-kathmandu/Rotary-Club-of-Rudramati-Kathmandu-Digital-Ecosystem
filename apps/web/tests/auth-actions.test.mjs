@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mock, test } from "node:test";
@@ -39,16 +39,29 @@ registerHooks({
 
     if (
       specifier.startsWith(".") &&
-      context.parentURL?.startsWith(sharedRoot.href) &&
+      (context.parentURL?.startsWith(sharedRoot.href) ||
+        context.parentURL?.startsWith(webRoot.href)) &&
       !/\.[a-z]+$/i.test(specifier)
     ) {
-      return {
-        url: new URL(`${specifier}.ts`, context.parentURL).href,
-        shortCircuit: true,
-      };
+      for (const candidate of [`${specifier}.ts`, `${specifier}/index.ts`]) {
+        const url = new URL(candidate, context.parentURL);
+        if (existsSync(fileURLToPath(url))) {
+          return { url: url.href, shortCircuit: true };
+        }
+      }
     }
 
     return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url.endsWith(".json")) {
+      return {
+        format: "module",
+        source: `export default ${readFileSync(fileURLToPath(url), "utf8")};`,
+        shortCircuit: true,
+      };
+    }
+    return nextLoad(url, context);
   },
 });
 
@@ -214,6 +227,7 @@ mock.module(web("lib/invitation-token.ts"), {
       return { token: TOKEN, tokenHash: TOKEN_HASH };
     },
     hashInvitationToken: () => TOKEN_HASH,
+    getSiteOrigin: () => VALID_ORIGIN,
     buildInvitationRedirectUrl: (origin, token) => {
       state.calls.redirectUrl.push({ origin, token });
       return `${origin}/auth/callback?invitation=${token}`;

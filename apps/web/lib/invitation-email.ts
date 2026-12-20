@@ -119,6 +119,14 @@ export function getReissueInvitationEmailFlow(
   return emailConfirmed ? "magiclink" : null;
 }
 
+/**
+ * Supabase Auth sends invite and magic-link emails outside the application
+ * sender, so the same explicit opt-in must gate this delivery path too.
+ */
+export function isInvitationEmailDeliveryEnabled() {
+  return process.env.EMAIL_DELIVERY_ENABLED === "true";
+}
+
 export async function sendInvitationAuthEmail(
   auth: InvitationAuthClient,
   flow: InvitationEmailFlow,

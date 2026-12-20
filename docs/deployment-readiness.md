@@ -97,6 +97,12 @@ Set these in the Vercel project environment (Preview/Production as appropriate),
 | `NEXT_PUBLIC_SITE_URL` | Public | Yes | Canonical HTTPS origin. Used for Auth redirects, metadata, sitemap, and origin checks. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Yes | Admin user lookup, invitation email delivery, and bootstrap. Never expose it to the browser. |
 | `SUPER_ADMIN_BOOTSTRAP_TOKEN` | Server only | Temporary | One-time bearer secret for the initial Super Admin bootstrap. Remove after success. |
+| `EMAIL_DELIVERY_ENABLED` | Server only | No (default `false`) | Explicit opt-in for real email delivery and Auth invitation emails. Keep false until approved. |
+| `RESEND_API_KEY` | Server only | Only when delivery is approved | Resend API key for application notifications. |
+| `EMAIL_FROM_ADDRESS` | Server only | Only when delivery is approved | Verified sender address. |
+| `EMAIL_REPLY_TO_ADDRESS` | Server only | Only when delivery is approved | Reply-to address. |
+| `EMAIL_ADMIN_NOTIFICATION_ADDRESSES` | Server only | Only when delivery is approved | Administrator alert recipients; empty disables alerts. |
+| `EMAIL_PREVIEWS_ENABLED` | Server only | No in production | Enables admin email preview routes when `true`. |
 
 `NEXT_PUBLIC_SITE_URL` is read at build time for metadata and at runtime for
 Auth redirects and origin checks. Set it in both build and runtime

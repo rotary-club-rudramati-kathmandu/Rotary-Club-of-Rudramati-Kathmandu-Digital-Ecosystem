@@ -18,6 +18,7 @@ export const navigation = [
   { label: "Projects", href: "/projects" },
   { label: "Events", href: "/events" },
   { label: "News", href: "/news" },
+  { label: "Announcements", href: "/announcements" },
   { label: "Membership", href: "/membership" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -145,6 +146,7 @@ export const footer = {
     { label: "Projects", href: "/projects" },
     { label: "Events", href: "/events" },
     { label: "News", href: "/news" },
+    { label: "Announcements", href: "/announcements" },
     { label: "Membership", href: "/membership" },
     { label: "Contact", href: "/contact" },
   ],

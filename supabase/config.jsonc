@@ -186,7 +186,7 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3001",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
@@ -297,6 +297,10 @@
         "magic_link": {
           "subject": "Your Rotary Club member area link",
           "content_path": "./supabase/templates/magic_link.html"
+        },
+        "recovery": {
+          "subject": "Reset your Rotary Club of Rudramati Kathmandu password",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 

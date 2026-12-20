@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import {
   AdminInvitationForm,
   InvitationActions,
@@ -10,11 +8,15 @@ import {
   MembershipReviewActions,
   ReinviteMemberForm,
 } from "@/components/admin/membership-actions";
-import { LogoutForm } from "@/components/auth/logout-form";
+import { AdminEmptyState } from "@/components/admin/admin-empty-state";
+import { AdminSection } from "@/components/admin/admin-section";
+import { AdminStatCard } from "@/components/admin/admin-stat-card";
+import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 import {
   membershipInvitationListSchema,
   memberProfileListSchema,
 } from "@rotary/shared";
+import { formatClubDate } from "@/lib/content";
 import { getMembershipAccess } from "@/lib/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,31 +26,11 @@ export const metadata: Metadata = {
 };
 
 function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "Date unavailable";
-  }
-
-  return new Intl.DateTimeFormat("en-NP", {
-    dateStyle: "medium",
-    timeZone: "Asia/Kathmandu",
-  }).format(date);
+  return formatClubDate(value) || "Date unavailable";
 }
 
-export default function AdminMembersPage() {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-6xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Loading membership administration…
-          </p>
-        </main>
-      }
-    >
-      <AdminMembersContent />
-    </Suspense>
-  );
+export default async function AdminMembersPage() {
+  return await AdminMembersContent();
 }
 
 async function AdminMembersContent() {
@@ -112,183 +94,267 @@ async function AdminMembersContent() {
   const otherProfiles = profiles.data.filter(
     (profile) => profile.status === "rejected" || profile.status === "revoked",
   );
+  const pendingInvitations = invitations.data.filter(
+    (invitation) => invitation.status === "pending",
+  );
+  const failedDeliveries = invitations.data.filter(
+    (invitation) => invitation.delivery_status === "failed",
+  );
+  const isSuperAdmin = access.profile.role === "super_admin";
 
   return (
-    <main id="main" className="shell max-w-6xl py-12 lg:py-16">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">Membership administration</p>
-          <h1 className="section-title mt-5 text-[1.75rem]">
-            Member access and invitations
+    <main id="main" className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-8 lg:py-10">
+      <div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="max-w-3xl">
+          <p className="eyebrow">{isSuperAdmin ? "Super Admin workspace" : "Club Admin workspace"}</p>
+          <h1 className="section-title mt-4 text-[1.85rem] sm:text-[2.2rem]">
+            Member management
           </h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-body">
-            Review invited members, make approval decisions, and manage roles.
-            All decisions are checked again by PostgreSQL before they are saved.
+          <p className="section-lede mt-4">
+            {isSuperAdmin
+              ? "Review memberships, manage invitations, and handle access and role decisions. All changes are validated again by the server and database policies."
+              : "Review memberships and manage invitations for the club. Membership decisions are validated by the server and database policies."}
           </p>
         </div>
-        <LogoutForm />
+        <AdminStatusBadge tone={pendingProfiles.length > 0 ? "warning" : "positive"}>
+          {pendingProfiles.length > 0
+            ? `${pendingProfiles.length} awaiting review`
+            : "No pending approvals"}
+        </AdminStatusBadge>
       </div>
 
-      <section className="mt-9 rounded-card border border-line bg-paper p-6 sm:p-8">
-        <p className="eyebrow">Invite-only membership</p>
-        <h2 className="mt-5 text-[20px] font-bold text-navy">
-          Invite a new member
-        </h2>
-        <p className="mt-2 text-[14px] leading-relaxed text-body">
-          Invitations expire after seven days. The account remains pending
-          until an administrator approves it.
-        </p>
-        <AdminInvitationForm />
-      </section>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard label="Active members" value={activeProfiles.length} hint="Approved members with access" tone="positive" />
+        <AdminStatCard
+          label="Pending approvals"
+          value={pendingProfiles.length}
+          hint="Membership decisions needed"
+          tone={pendingProfiles.length > 0 ? "warning" : "default"}
+        />
+        <AdminStatCard
+          label="Pending invitations"
+          value={pendingInvitations.length}
+          hint="Invitations not yet accepted"
+          tone={pendingInvitations.length > 0 ? "warning" : "default"}
+        />
+        <AdminStatCard
+          label="Delivery issues"
+          value={failedDeliveries.length}
+          hint="Invitations marked as failed"
+          tone={failedDeliveries.length > 0 ? "warning" : "default"}
+        />
+      </div>
 
-      <section className="mt-10">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Awaiting decision</p>
-            <h2 className="mt-5 text-[22px] font-bold text-navy">
-              Pending memberships
-            </h2>
-          </div>
-          <span className="text-[13px] text-muted">
-            {pendingProfiles.length} pending
-          </span>
-        </div>
-        {pendingProfiles.length === 0 ? (
-          <p className="mt-5 rounded-card border border-line bg-white p-5 text-[14px] text-body">
-            There are no memberships awaiting review.
+      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <AdminSection
+          title="Invite a new member"
+          description="Invitations expire after seven days. The account remains pending until an administrator approves it."
+        >
+          <AdminInvitationForm />
+          <p className="mt-4 text-[12px] leading-relaxed text-muted">
+            Email delivery remains controlled by environment configuration. In local testing, verify invitation records and preview flows before sending real emails.
           </p>
-        ) : (
-          <ul className="mt-5 grid gap-4 md:grid-cols-2">
-            {pendingProfiles.map((member) => (
-              <li
-                key={member.id}
-                className="rounded-card border border-line bg-white p-5 shadow-card"
-              >
-                <h3 className="text-[16px] font-bold text-navy">
-                  {member.display_name}
-                </h3>
-                <p className="mt-1 break-all text-[14px] text-body">
-                  {member.email}
-                </p>
-                <p className="mt-3 text-[12px] text-muted">
-                  Registered {formatDate(member.created_at)}
-                </p>
-                <MembershipReviewActions member={member} />
-              </li>
-            ))}
+        </AdminSection>
+
+        <AdminSection
+          title="Access guidance"
+          description="Role and membership controls are enforced server-side."
+        >
+          <ul className="space-y-3 text-[14px] leading-relaxed text-body">
+            <li className="rounded-card border border-line bg-paper px-4 py-3">
+              <span className="font-semibold text-navy">Membership status</span> controls whether a person can access member areas.
+            </li>
+            <li className="rounded-card border border-line bg-paper px-4 py-3">
+              <span className="font-semibold text-navy">System role</span> controls administrative access. Super Admin role changes remain restricted.
+            </li>
+            <li className="rounded-card border border-line bg-paper px-4 py-3">
+              <span className="font-semibold text-navy">Reissued invitations</span> invalidate earlier links; only the newest link should work.
+            </li>
           </ul>
-        )}
-      </section>
+        </AdminSection>
+      </div>
 
-      <section className="mt-10">
-        <p className="eyebrow">Invitation delivery</p>
-        <h2 className="mt-5 text-[22px] font-bold text-navy">
-          Recent invitations
-        </h2>
-        {invitations.data.length === 0 ? (
-          <p className="mt-5 rounded-card border border-line bg-white p-5 text-[14px] text-body">
-            No invitations have been created.
-          </p>
-        ) : (
-          <ul className="mt-5 grid gap-3">
-            {invitations.data.map((invitation) => (
-              <li
-                key={invitation.id}
-                className="rounded-card border border-line bg-white p-5"
-              >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="break-all text-[14px] font-semibold text-navy">
-                      {invitation.email}
-                    </p>
-                    <p className="mt-1 text-[12px] text-muted">
-                      {invitation.status} · email {invitation.delivery_status} ·
-                      expires {formatDate(invitation.expires_at)}
-                    </p>
+      <div className="mt-6">
+        <AdminSection
+          title="Pending memberships"
+          description="Accounts waiting for an administrator decision."
+          action={<span className="text-[13px] font-medium text-muted">{pendingProfiles.length} pending</span>}
+        >
+          {pendingProfiles.length === 0 ? (
+            <AdminEmptyState title="No memberships awaiting review">
+              New invited or pending accounts will appear here when they need an approval decision.
+            </AdminEmptyState>
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-2">
+              {pendingProfiles.map((member) => (
+                <li
+                  key={member.id}
+                  className="rounded-card border border-line bg-paper p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-bold text-navy">
+                        {member.display_name}
+                      </h3>
+                      <p className="mt-1 break-all text-[14px] text-body">
+                        {member.email}
+                      </p>
+                    </div>
+                    <AdminStatusBadge tone="warning">Pending</AdminStatusBadge>
                   </div>
-                  <InvitationActions invitation={invitation} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <p className="mt-3 text-[12px] text-muted">
+                    Registered {formatDate(member.created_at)}
+                  </p>
+                  <MembershipReviewActions member={member} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminSection>
+      </div>
 
-      <section className="mt-10">
-        <p className="eyebrow">Active access</p>
-        <h2 className="mt-5 text-[22px] font-bold text-navy">
-          Approved members
-        </h2>
-        {activeProfiles.length === 0 ? (
-          <p className="mt-5 rounded-card border border-line bg-white p-5 text-[14px] text-body">
-            No active member profiles are available.
-          </p>
-        ) : (
-          <ul className="mt-5 grid gap-3">
-            {activeProfiles.map((member) => (
-              <li
-                key={member.id}
-                className="rounded-card border border-line bg-white p-5"
-              >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-[14px] font-semibold text-navy">
-                      {member.display_name}
-                    </p>
-                    <p className="mt-1 break-all text-[13px] text-body">
-                      {member.email}
-                    </p>
-                    <p className="mt-1 text-[12px] text-muted">
-                      {member.role.replace("_", " ")}
-                    </p>
-                  </div>
-                  <MemberAdministrativeActions
-                    member={member}
-                    isSuperAdmin={access.profile.role === "super_admin"}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="mt-6">
+        <AdminSection
+          title="Recent invitations"
+          description="Invitation delivery and acceptance status."
+          action={<span className="text-[13px] font-medium text-muted">{invitations.data.length} total</span>}
+        >
+          {invitations.data.length === 0 ? (
+            <AdminEmptyState title="No invitations created">
+              Invitations you create will appear here with their delivery and expiry status.
+            </AdminEmptyState>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                    <th className="px-3 py-3 font-bold">Email</th>
+                    <th className="px-3 py-3 font-bold">Status</th>
+                    <th className="px-3 py-3 font-bold">Delivery</th>
+                    <th className="px-3 py-3 font-bold">Expires</th>
+                    <th className="px-3 py-3 font-bold">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {invitations.data.map((invitation) => (
+                    <tr key={invitation.id} className="align-top">
+                      <td className="px-3 py-4 text-[14px] font-medium text-navy break-all">{invitation.email}</td>
+                      <td className="px-3 py-4">
+                        <AdminStatusBadge
+                          tone={
+                            invitation.status === "accepted"
+                              ? "positive"
+                              : invitation.status === "pending"
+                                ? "warning"
+                                : "neutral"
+                          }
+                        >
+                          {invitation.status}
+                        </AdminStatusBadge>
+                      </td>
+                      <td className="px-3 py-4">
+                        <AdminStatusBadge
+                          tone={invitation.delivery_status === "failed" ? "danger" : "neutral"}
+                        >
+                          {invitation.delivery_status}
+                        </AdminStatusBadge>
+                      </td>
+                      <td className="px-3 py-4 text-[13px] text-body whitespace-nowrap">{formatDate(invitation.expires_at)}</td>
+                      <td className="px-3 py-4">
+                        <InvitationActions invitation={invitation} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </AdminSection>
+      </div>
+
+      <div className="mt-6">
+        <AdminSection
+          title="Approved members"
+          description="Active members with current system roles."
+          action={<span className="text-[13px] font-medium text-muted">{activeProfiles.length} active</span>}
+        >
+          {activeProfiles.length === 0 ? (
+            <AdminEmptyState title="No active member profiles">
+              Approved members will appear here after their membership is activated.
+            </AdminEmptyState>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                    <th className="px-3 py-3 font-bold">Member</th>
+                    <th className="px-3 py-3 font-bold">Email</th>
+                    <th className="px-3 py-3 font-bold">Role</th>
+                    <th className="px-3 py-3 font-bold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {activeProfiles.map((member) => (
+                    <tr key={member.id} className="align-top">
+                      <td className="px-3 py-4 text-[14px] font-semibold text-navy">{member.display_name}</td>
+                      <td className="px-3 py-4 text-[13px] text-body break-all">{member.email}</td>
+                      <td className="px-3 py-4">
+                        <AdminStatusBadge tone={member.role === "super_admin" ? "positive" : member.role === "admin" ? "warning" : "neutral"}>
+                          {member.role.replace("_", " ")}
+                        </AdminStatusBadge>
+                      </td>
+                      <td className="px-3 py-4">
+                        <MemberAdministrativeActions
+                          member={member}
+                          isSuperAdmin={isSuperAdmin}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </AdminSection>
+      </div>
 
       {otherProfiles.length > 0 ? (
-        <section className="mt-10">
-          <p className="eyebrow">Inactive access</p>
-          <h2 className="mt-5 text-[22px] font-bold text-navy">
-            Rejected or revoked
-          </h2>
-          <ul className="mt-5 grid gap-3">
-            {otherProfiles.map((member) => (
-              <li
-                key={member.id}
-                className="rounded-card border border-line bg-white p-5"
-              >
-                <p className="text-[14px] font-semibold text-navy">
-                  {member.display_name}
-                </p>
-                <p className="mt-1 break-all text-[13px] text-body">
-                  {member.email}
-                </p>
-                <p className="mt-1 text-[12px] capitalize text-muted">
-                  {member.status}
-                </p>
-                <ReinviteMemberForm email={member.email} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="mt-6">
+          <AdminSection
+            title="Rejected or revoked members"
+            description="Inactive memberships retained for administrative record."
+            action={<span className="text-[13px] font-medium text-muted">{otherProfiles.length} inactive</span>}
+          >
+            <ul className="grid gap-3">
+              {otherProfiles.map((member) => (
+                <li
+                  key={member.id}
+                  className="rounded-card border border-line bg-paper p-5"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[14px] font-semibold text-navy">
+                          {member.display_name}
+                        </p>
+                        <AdminStatusBadge tone={member.status === "revoked" ? "danger" : "neutral"}>
+                          {member.status}
+                        </AdminStatusBadge>
+                      </div>
+                      <p className="mt-1 break-all text-[13px] text-body">
+                        {member.email}
+                      </p>
+                    </div>
+                    <div className="sm:shrink-0">
+                      <ReinviteMemberForm email={member.email} />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </AdminSection>
+        </div>
       ) : null}
-
-      <p className="mt-10 text-[14px]">
-        <Link
-          href="/member"
-          className="font-semibold text-royal underline-offset-4 hover:underline"
-        >
-          Return to member area
-        </Link>
-      </p>
     </main>
   );
 }

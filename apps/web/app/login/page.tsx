@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { connection } from "next/server";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
@@ -9,27 +9,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const instant = false;
+
 type LoginPageProps = {
   searchParams: Promise<{ passwordUpdated?: string }>;
 };
 
-export default function LoginPage({ searchParams }: LoginPageProps) {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-3xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Preparing sign in…
-          </p>
-        </main>
-      }
-    >
-      <LoginContent searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-async function LoginContent({ searchParams }: LoginPageProps) {
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  await connection();
   const query = await searchParams;
 
   return (

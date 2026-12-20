@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { MemberProfileForm } from "@/components/auth/profile-form";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { getMembershipAccess } from "@/lib/membership";
@@ -12,26 +11,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const instant = false;
+
 const roleLabels = {
   member: "Member",
   admin: "Administrator",
   super_admin: "Super Admin",
 } as const;
 
-export default function MemberPage() {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-5xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Loading your account…
-          </p>
-        </main>
-      }
-    >
-      <MemberContent />
-    </Suspense>
-  );
+export default async function MemberPage() {
+  await connection();
+  return await MemberContent();
 }
 
 async function MemberContent() {
@@ -64,7 +54,7 @@ async function MemberContent() {
             Welcome, {access.profile.display_name}
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-body">
-            This account is active as a {roleLabels[access.profile.role]}.
+            This account has the {roleLabels[access.profile.role]} role.
             Leadership positions on the club board are managed separately.
           </p>
         </div>

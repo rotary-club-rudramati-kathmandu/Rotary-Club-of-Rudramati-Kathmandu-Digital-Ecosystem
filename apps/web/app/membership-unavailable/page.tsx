@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { getMembershipAccess } from "@/lib/membership";
 
@@ -11,20 +10,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function MembershipUnavailablePage() {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-3xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Checking membership status…
-          </p>
-        </main>
-      }
-    >
-      <MembershipUnavailableContent />
-    </Suspense>
-  );
+export const instant = false;
+
+export default async function MembershipUnavailablePage() {
+  await connection();
+  return await MembershipUnavailableContent();
 }
 
 async function MembershipUnavailableContent() {
