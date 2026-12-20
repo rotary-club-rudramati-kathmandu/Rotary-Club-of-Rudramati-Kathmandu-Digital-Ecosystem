@@ -3,8 +3,8 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import {
-  isPublicHttpsOrigin,
-  requiresPublicSiteOrigin,
+  buildAuthCallbackUrl,
+  resolveSiteOrigin,
 } from "@/lib/site-origin";
 
 export function createInvitationToken() {
@@ -20,27 +20,19 @@ export function hashInvitationToken(token: string) {
 }
 
 export function getSiteOrigin() {
-  const requirePublicOrigin = requiresPublicSiteOrigin();
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const siteUrl =
-    configuredUrl ??
-    (requirePublicOrigin ? "" : "http://127.0.0.1:3000");
+  const resolved = resolveSiteOrigin();
 
-  if (!siteUrl) {
-    throw new Error("NEXT_PUBLIC_SITE_URL must be configured in production.");
+  if (!resolved.ok) {
+    throw new Error(resolved.message);
   }
 
-  const parsedUrl = new URL(siteUrl);
+  return resolved.origin;
+}
 
-  if (requirePublicOrigin && !isPublicHttpsOrigin(parsedUrl)) {
-    throw new Error("NEXT_PUBLIC_SITE_URL must use a public HTTPS origin.");
-  }
-
-  return parsedUrl.origin;
+export function buildInvitationRedirectUrl(origin: string, token: string) {
+  return buildAuthCallbackUrl(origin, { invitation: token });
 }
 
 export function getInvitationRedirectUrl(token: string) {
-  const callbackUrl = new URL("/auth/callback", getSiteOrigin());
-  callbackUrl.searchParams.set("invitation", token);
-  return callbackUrl.toString();
+  return buildInvitationRedirectUrl(getSiteOrigin(), token);
 }

@@ -147,7 +147,7 @@ supabase test db
 ```
 
 ```sh
-pnpm --filter web test     # 16 unit tests, no network
+pnpm --filter web test     # 47 local unit tests, no network
 supabase test db           # pgTAP suites: membership, reissue, lifecycle
 git diff --check
 ```
@@ -171,7 +171,7 @@ An invitation has one of four states: `pending`, `accepted`, `expired`, or
 | Situation | Behaviour |
 | --- | --- |
 | New email address | Supabase's invite email creates the account. |
-| Existing unconfirmed Auth user | The stale account is deleted, then invited again. |
+| Existing unconfirmed Auth user | The account is preserved, not deleted. Invitation delivery is blocked so an administrator can recover or review it first. |
 | Existing confirmed Auth user | Supabase refuses a second invite, so a magic link signs the user in. The invitation token stays in the redirect URL. |
 | Email with a rejected or revoked membership | A new invitation is allowed. Accepting it returns the profile to `pending`. |
 | Active or pending membership | A new invitation is refused with `account_already_exists`. |
@@ -218,20 +218,24 @@ cannot be validated or accepted until it is reissued successfully.
 ## Callback and session handling
 
 Supabase email links (invite, magic link, recovery) redirect to
-`/auth/callback` with the session as a URL fragment, for example
-`#access_token=...&refresh_token=...&type=invite`. The app uses that token flow
-only: no PKCE code exchange happens on either side, because the browser never
-creates a Supabase client.
+`/auth/callback` either with an implicit session in the URL fragment, for
+example `#access_token=...&refresh_token=...&type=invite`, or with a one-time
+PKCE `code` in the query string. The app accepts both forms without creating a
+Supabase client in the browser.
 
 The page:
 
 1. Reads a Supabase link error (`#error=...` or `?error=...`) and explains it.
-2. Reads `#access_token` and `#refresh_token` from the hash.
-3. Removes the fragment from the address bar and history.
-4. Posts the tokens and the invitation token to `/auth/complete-session`.
-5. The server checks the tokens with Auth through a client that holds no
-   cookies, validates the invitation token against that account, and only then
-   sets the HttpOnly session and invitation cookies.
+2. Reads the PKCE `code` from the query string or `#access_token` and
+   `#refresh_token` from the hash.
+3. Removes the code, tokens, and invitation token from the address bar and
+   history.
+4. Posts the code or tokens and the invitation token to
+   `/auth/complete-session`.
+5. The server exchanges a PKCE code with `exchangeCodeForSession` or verifies
+   the implicit tokens with Auth through a client that holds no cookies. It
+   validates the invitation token against that account and only then sets the
+   HttpOnly session and invitation cookies.
 6. Sends the user to `/accept-invitation` (or `/reset-password` for recovery).
 
 Why the server owns the session: the app stores its auth cookie with

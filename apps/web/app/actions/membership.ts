@@ -11,11 +11,14 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  buildInvitationRedirectUrl,
   createInvitationToken,
-  getInvitationRedirectUrl,
 } from "@/lib/invitation-token";
 import { prepareInvitationDelivery } from "@/lib/invitation-email";
-import { deliverInvitationAfterReissue } from "@/lib/invitation-reissue";
+import {
+  deliverInvitationAfterReissue,
+  type ReissuePlan,
+} from "@/lib/invitation-reissue";
 import {
   deliverInvitation,
   recordInvitationDeliveryFailure,
@@ -26,6 +29,7 @@ import {
   INVITATION_COOKIE_NAME,
   expiredInvitationCookieOptions,
 } from "@/lib/invitation-cookie";
+import { resolveActionSiteOrigin } from "@/lib/site-origin";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { FormActionState } from "./auth";
@@ -59,8 +63,16 @@ export async function createInvitationAction(
     return { error: "Server-side invitation delivery is not configured." };
   }
 
+  const siteOrigin = resolveActionSiteOrigin();
+  if (!siteOrigin.ok) {
+    return { error: siteOrigin.error };
+  }
+
   const invitationToken = createInvitationToken();
-  const redirectTo = getInvitationRedirectUrl(invitationToken.token);
+  const redirectTo = buildInvitationRedirectUrl(
+    siteOrigin.origin,
+    invitationToken.token,
+  );
 
   const supabase = await createSupabaseServerClient();
   const expiresAt = new Date(
@@ -148,36 +160,53 @@ export async function reissueInvitationAction(
   }
 
   const admin = createSupabaseAdminClient();
-  const newToken = createInvitationToken();
-  const expiresAt = new Date(
-    Date.now() + 7 * 24 * 60 * 60 * 1000,
-  ).toISOString();
-  const delivery = await deliverInvitationAfterReissue(
-    () =>
-      supabase.rpc("reissue_membership_invitation", {
-        p_invitation_id: invitation.data.id,
-        p_token_hash: newToken.tokenHash,
-        p_expires_at: expiresAt,
-      }),
+  const delivery = await deliverInvitationAfterReissue<ReissuePlan>(
     async () => {
-      // The cooldown already started, so a failed preparation must release it.
+      const siteOrigin = resolveActionSiteOrigin();
+      if (!siteOrigin.ok) {
+        return { ok: false, error: siteOrigin.error };
+      }
+
       const plan = await prepareInvitationDelivery(
         admin,
         invitation.data.email,
       );
       if (plan.flow === null) {
-        await recordInvitationDeliveryFailure(admin, invitation.data.id);
-        return { error: plan.error };
+        return { ok: false, error: plan.error };
       }
 
-      return deliverInvitation(
+      const newToken = createInvitationToken();
+      const expiresAt = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000,
+      ).toISOString();
+
+      return {
+        ok: true,
+        value: {
+          flow: plan.flow,
+          tokenHash: newToken.tokenHash,
+          expiresAt,
+          redirectTo: buildInvitationRedirectUrl(
+            siteOrigin.origin,
+            newToken.token,
+          ),
+        },
+      };
+    },
+    (prepared) =>
+      supabase.rpc("reissue_membership_invitation", {
+        p_invitation_id: invitation.data.id,
+        p_token_hash: prepared.tokenHash,
+        p_expires_at: prepared.expiresAt,
+      }),
+    (prepared) =>
+      deliverInvitation(
         admin,
         invitation.data.id,
         invitation.data.email,
-        getInvitationRedirectUrl(newToken.token),
-        plan.flow,
-      );
-    },
+        prepared.redirectTo,
+        prepared.flow,
+      ),
     databaseErrorMessage,
   );
 

@@ -4,11 +4,7 @@ import { colors } from "@rotary/shared";
 import { site } from "@/content/homepage";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import {
-  isPublicHttpsOrigin,
-  parseConfiguredSiteUrl,
-  requiresPublicSiteOrigin,
-} from "@/lib/site-origin";
+import { resolveMetadataSiteUrl } from "@/lib/site-origin";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -21,19 +17,7 @@ const openSans = Open_Sans({
 // This keeps build-time evaluation safe while still validating deployed
 // production configuration when metadata is requested.
 export async function generateMetadata(): Promise<Metadata> {
-  const siteOrigin = parseConfiguredSiteUrl();
-
-  if (
-    requiresPublicSiteOrigin() &&
-    siteOrigin &&
-    !isPublicHttpsOrigin(siteOrigin)
-  ) {
-    // Local production builds may use a loopback URL. Deployed production
-    // runtimes must use a public HTTPS origin.
-    throw new Error(
-      "NEXT_PUBLIC_SITE_URL must be a public HTTPS origin in production.",
-    );
-  }
+  const siteOrigin = resolveMetadataSiteUrl();
 
   const socialImageUrl = siteOrigin
     ? new URL("/brand/rotary-club-logo.jpg", siteOrigin).toString()

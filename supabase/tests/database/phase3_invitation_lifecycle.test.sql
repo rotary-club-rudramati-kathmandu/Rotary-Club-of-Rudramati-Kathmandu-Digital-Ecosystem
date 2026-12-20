@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(30);
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
 values
@@ -13,6 +13,12 @@ values
   (
     '00000000-0000-4000-8000-000000000072',
     'returning-member@example.invalid',
+    now(),
+    '{}'::jsonb
+  ),
+  (
+    '00000000-0000-4000-8000-000000000074',
+    'edge-cases@example.invalid',
     now(),
     '{}'::jsonb
   );
@@ -291,6 +297,168 @@ select throws_ok(
   'P0001',
   'invitation_not_reissuable',
   'an accepted invitation cannot be reissued'
+);
+
+-- Test 17: an accepted invitation validates as used for its own email.
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000072';
+set local role authenticated;
+
+select is(
+  public.validate_membership_invitation(repeat('a', 64)),
+  'used',
+  'an accepted invitation validates as used'
+);
+
+select is(
+  public.validate_membership_invitation('bad'),
+  'invalid',
+  'a malformed token validates as invalid'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation(
+      repeat('a', 64),
+      'Wrong Email'
+    )$$,
+  'P0001',
+  'invitation_invalid',
+  'an accepted invitation cannot be accepted again'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation('bad', 'Bad Token')$$,
+  '42501',
+  'invitation_invalid',
+  'a malformed token cannot be accepted'
+);
+
+-- Test 18: the same token is invalid for a different confirmed email.
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000071';
+set local role authenticated;
+
+select is(
+  public.validate_membership_invitation(repeat('a', 64)),
+  'invalid',
+  'a confirmed user cannot validate an invitation for another email'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation(
+      repeat('a', 64),
+      'Wrong Email'
+    )$$,
+  'P0001',
+  'invitation_invalid',
+  'a confirmed user cannot accept an invitation for another email'
+);
+
+-- Test 19: failed delivery and expiry make an invitation unusable.
+select lives_ok(
+  $$select public.create_membership_invitation(
+      'edge-cases@example.invalid',
+      repeat('5', 64),
+      now() + interval '7 days'
+    )$$,
+  'an edge-case invitation can be created for a confirmed Auth user'
+);
+
+reset role;
+set local request.jwt.claim.role = 'service_role';
+set local role service_role;
+
+select public.set_invitation_delivery_status(
+  (
+    select id
+    from public.membership_invitations
+    where token_hash = repeat('5', 64)
+  ),
+  false
+);
+
+reset role;
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000074';
+set local role authenticated;
+
+select is(
+  public.validate_membership_invitation(repeat('5', 64)),
+  'unavailable',
+  'a failed-delivery invitation validates as unavailable'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation(
+      repeat('5', 64),
+      'Edge Member'
+    )$$,
+  'P0001',
+  'invitation_invalid',
+  'a failed-delivery invitation cannot be accepted'
+);
+
+reset role;
+
+update public.membership_invitations
+set expires_at = now() - interval '1 second'
+where token_hash = repeat('5', 64);
+
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000074';
+set local role authenticated;
+
+select is(
+  public.validate_membership_invitation(repeat('5', 64)),
+  'expired',
+  'an expired invitation validates as expired'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation(
+      repeat('5', 64),
+      'Edge Member'
+    )$$,
+  'P0001',
+  'invitation_invalid',
+  'an expired invitation cannot be accepted'
+);
+
+-- Test 20: revoking an invitation changes its validation state.
+reset role;
+
+select id as revoked_invitation_id
+from public.membership_invitations
+where token_hash = repeat('3', 64)
+\gset
+
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000071';
+set local role authenticated;
+
+select lives_ok(
+  format(
+    $$select public.revoke_membership_invitation('%s')$$,
+    :'revoked_invitation_id'
+  ),
+  'an administrator can revoke a pending invitation'
+);
+
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000072';
+set local role authenticated;
+
+select is(
+  public.validate_membership_invitation(repeat('3', 64)),
+  'revoked',
+  'a revoked invitation validates as revoked'
+);
+
+select throws_ok(
+  $$select public.accept_membership_invitation(
+      repeat('3', 64),
+      'Returning Member'
+    )$$,
+  'P0001',
+  'invitation_invalid',
+  'a revoked invitation cannot be accepted'
 );
 
 select * from finish();

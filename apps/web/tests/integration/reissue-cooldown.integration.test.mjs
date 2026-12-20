@@ -4,7 +4,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+const repositoryRoot =
+  process.env.SUPABASE_WORKDIR ??
+  fileURLToPath(new URL("../../../../", import.meta.url));
 
 function runSql(sql) {
   return new Promise((resolve, reject) => {

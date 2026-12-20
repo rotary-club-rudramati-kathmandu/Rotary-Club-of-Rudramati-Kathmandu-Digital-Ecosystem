@@ -8,10 +8,11 @@ import {
 } from "@rotary/shared";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { hashInvitationToken } from "@/lib/invitation-token";
 import {
-  getSiteOrigin,
-  hashInvitationToken,
-} from "@/lib/invitation-token";
+  buildAuthCallbackUrl,
+  resolveActionSiteOrigin,
+} from "@/lib/site-origin";
 import {
   INVITATION_COOKIE_NAME,
   expiredInvitationCookieOptions,
@@ -82,11 +83,24 @@ export async function requestPasswordResetAction(
     return { error: "Enter a valid email address." };
   }
 
+  const siteOrigin = resolveActionSiteOrigin();
+  if (!siteOrigin.ok) {
+    console.error("Password recovery request failed.", {
+      code: "site_origin_unavailable",
+    });
+    return {
+      error:
+        "Password recovery is temporarily unavailable. Please contact the club.",
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
-  const callbackUrl = new URL("/auth/callback?flow=recovery", getSiteOrigin());
+  const callbackUrl = buildAuthCallbackUrl(siteOrigin.origin, {
+    flow: "recovery",
+  });
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsedEmail.data,
-    { redirectTo: callbackUrl.toString() },
+    { redirectTo: callbackUrl },
   );
 
   if (error) {
