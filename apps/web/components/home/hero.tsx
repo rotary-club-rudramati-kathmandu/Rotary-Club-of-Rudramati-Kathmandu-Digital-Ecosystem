@@ -27,12 +27,11 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative min-h-[300px] sm:min-h-[360px] xl:min-h-[570px]">
+        <div className="relative min-h-[300px] bg-surface sm:min-h-[360px] xl:min-h-[570px]">
           <Image
             src={hero.image.src}
             alt={hero.image.alt}
-            width={hero.image.width}
-            height={hero.image.height}
+            fill
             priority
             fetchPriority="high"
             sizes="(max-width: 1280px) 100vw, 53vw"

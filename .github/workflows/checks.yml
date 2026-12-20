@@ -23,7 +23,35 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - name: Build Next.js
+      - name: Web unit tests
+        run: pnpm --filter web test
+      - name: Build Next.js web app
         run: pnpm --filter web build
       - name: Export mobile bundles
         run: pnpm --filter mobile exec expo export --platform all
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase
+        run: supabase db start
+      - name: Database tests
+        run: supabase test db
+      - name: Invitation reissue concurrency integration test
+        run: pnpm --filter web test:reissue-cooldown:integration
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

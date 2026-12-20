@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Open_Sans } from "next/font/google";
 import { colors } from "@rotary/shared";
 import { site } from "@/content/homepage";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { resolveMetadataSiteUrl } from "@/lib/site-origin";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -10,41 +13,54 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// Read the site origin when metadata is generated, not at module evaluation.
+// This keeps build-time evaluation safe while still validating deployed
+// production configuration when metadata is requested.
+export async function generateMetadata(): Promise<Metadata> {
+  const siteOrigin = resolveMetadataSiteUrl();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Rotary Club of Rudramati Kathmandu",
-    template: "%s | Rotary Club of Rudramati Kathmandu",
-  },
-  description: site.description,
-  applicationName: site.name,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: site.name,
-    title: "Rotary Club of Rudramati Kathmandu",
+  const socialImageUrl = siteOrigin
+    ? new URL("/brand/rotary-club-logo.jpg", siteOrigin).toString()
+    : undefined;
+
+  return {
+    ...(siteOrigin ? { metadataBase: siteOrigin } : {}),
+    title: {
+      default: "Rotary Club of Rudramati Kathmandu",
+      template: "%s | Rotary Club of Rudramati Kathmandu",
+    },
     description: site.description,
-    images: [
-      {
-        url: "/images/hero-book-distribution.webp",
-        width: 1280,
-        height: 960,
-        alt: "Rotary volunteers and neighbours packing books and school supplies in Kathmandu.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Rotary Club of Rudramati Kathmandu",
-    description: site.description,
-    images: ["/images/hero-book-distribution.webp"],
-  },
-  other: {
-    "msapplication-TileColor": colors.brand.royalBlue,
-  },
-};
+    applicationName: site.name,
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: site.name,
+      title: "Rotary Club of Rudramati Kathmandu",
+      description: site.description,
+      ...(socialImageUrl
+        ? {
+            images: [
+              {
+                url: socialImageUrl,
+                width: 1022,
+                height: 1024,
+                alt: "Official Rotary Club of Rudramati Kathmandu logo.",
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Rotary Club of Rudramati Kathmandu",
+      description: site.description,
+      ...(socialImageUrl ? { images: [socialImageUrl] } : {}),
+    },
+    other: {
+      "msapplication-TileColor": colors.brand.royalBlue,
+    },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -56,7 +72,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        {children}
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

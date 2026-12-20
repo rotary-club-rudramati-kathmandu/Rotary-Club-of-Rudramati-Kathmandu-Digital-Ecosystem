@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test --experimental-test-module-mocks tests/*.test.mjs",
+    "test:reissue-cooldown:integration": "node --test tests/integration/reissue-cooldown.integration.test.mjs"
   },
   "dependencies": {
+    "@rotary/database": "workspace:*",
     "@rotary/shared": "workspace:*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

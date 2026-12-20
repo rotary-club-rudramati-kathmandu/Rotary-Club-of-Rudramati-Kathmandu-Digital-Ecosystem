@@ -1,7 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { news } from "@/content/homepage";
 import { SectionHeading } from "../ui/section-heading";
-import { SampleLabel } from "../ui/sample-label";
+import { ImagePlaceholder } from "../site/image-placeholder";
 
 export function News() {
   const featured = news.items.find((story) => story.featured) ?? news.items[0];
@@ -14,11 +15,6 @@ export function News() {
           eyebrow={news.eyebrow}
           title={news.title}
           note={news.note}
-          action={
-            <p className="text-[14px] font-semibold text-muted">
-              More news coming soon.
-            </p>
-          }
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -28,16 +24,22 @@ export function News() {
                 <Image
                   src={featured.image}
                   alt={featured.imageAlt ?? ""}
-                  width={1200}
-                  height={675}
+                  fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="size-full object-cover"
+                  className="object-cover"
                 />
               </div>
-            ) : null}
+            ) : (
+              <div className="relative aspect-[604/265]">
+                <ImagePlaceholder className="absolute inset-0" />
+              </div>
+            )}
             <div className="p-6 lg:p-7">
               <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-royal">
                 {featured.category}
+              </p>
+              <p className="mt-2 text-[12px] text-muted">
+                Published {featured.publishedDate}
               </p>
               <h3 className="mt-3 text-[24px] font-bold leading-tight text-navy lg:text-[26px]">
                 {featured.title}
@@ -46,7 +48,12 @@ export function News() {
                 {featured.description}
               </p>
               <div className="mt-4">
-                <SampleLabel>Read the story</SampleLabel>
+                <Link
+                  href={`/news/${featured.slug}`}
+                  className="text-[14px] font-semibold text-royal underline-offset-4 hover:underline"
+                >
+                  Read project update
+                </Link>
               </div>
             </div>
           </article>
@@ -60,6 +67,9 @@ export function News() {
                 <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-royal">
                   {story.category}
                 </p>
+                <p className="mt-2 text-[12px] text-muted">
+                  Published {story.publishedDate}
+                </p>
                 <h3 className="mt-3 text-[18px] font-bold leading-snug text-navy">
                   {story.title}
                 </h3>
@@ -67,7 +77,12 @@ export function News() {
                   {story.description}
                 </p>
                 <div className="mt-4">
-                  <SampleLabel>Read the story</SampleLabel>
+                  <Link
+                    href={`/news/${story.slug}`}
+                    className="text-[14px] font-semibold text-royal underline-offset-4 hover:underline"
+                  >
+                    Read project update
+                  </Link>
                 </div>
               </article>
             ))}

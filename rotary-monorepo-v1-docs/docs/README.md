@@ -31,5 +31,6 @@ This directory contains the authoritative project definition, architecture, prod
 - React Native + Expo for mobile.
 - Supabase-first backend and PostgreSQL database.
 - Supabase Auth, PostgreSQL RLS, Supabase Storage, and Edge Functions.
+- Vercel as the primary hosting/deployment platform for the Next.js web app (`apps/web`).
 - Shared package for framework-independent types, schemas, constants, and utilities.
 - Separate web and native UI components; no cross-platform UI package in the initial release.

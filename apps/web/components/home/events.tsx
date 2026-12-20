@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { events } from "@/content/homepage";
 import { SectionHeading } from "../ui/section-heading";
 
@@ -12,40 +13,38 @@ export function Events() {
             note={events.note}
           />
           <p className="mt-6 text-[14px] font-semibold text-muted">
-            More events coming soon.
+            No upcoming events are currently listed by the club.
           </p>
         </div>
 
         <ul className="border-t border-line">
           {events.items.map((event) => (
             <li
-              key={`${event.day}-${event.month}-${event.title}`}
-              className="flex items-center gap-4 border-b border-line py-4"
+              key={event.slug}
+              className="border-b border-line py-4"
             >
-              <div className="flex size-[52px] shrink-0 flex-col items-center justify-center rounded-[4px] bg-surface">
-                <span className="text-[20px] font-bold leading-none text-royal">
-                  {event.day}
-                </span>
-                <span className="mt-1 text-[10px] font-bold tracking-[0.1em] text-royal/80">
-                  {event.month}
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[16px] font-bold text-navy">
-                    {event.title}
-                  </h3>
-                  <span className="rounded-[3px] border border-line-strong px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
-                    Sample
-                  </span>
-                </div>
-                <p className="mt-1 text-[14px] leading-relaxed text-body">
-                  {event.description}
-                </p>
-              </div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-royal">
+                Past activity · {event.date}
+              </p>
+              <h3 className="mt-2 text-[16px] font-bold text-navy">
+                <a href={event.href} className="hover:text-royal">
+                  {event.title}
+                </a>
+              </h3>
+              <p className="mt-1 text-[14px] leading-relaxed text-body">
+                {event.description}
+              </p>
             </li>
           ))}
         </ul>
+      </div>
+      <div className="shell mt-6 text-right">
+        <Link
+          href="/events"
+          className="text-[14px] font-semibold text-royal underline-offset-4 hover:underline"
+        >
+          View all activities
+        </Link>
       </div>
     </section>
   );
