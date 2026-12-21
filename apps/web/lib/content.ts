@@ -167,6 +167,161 @@ export async function getPublishedAnnouncements(): Promise<
   return (data ?? []) as AnnouncementRecord[];
 }
 
+
+export async function getMemberProjects(): Promise<ProjectRecord[]> {
+  const supabase = await publicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select(projectColumns)
+    .is("club_id", null)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.warn("Member projects could not be loaded.", error.message);
+    return [];
+  }
+  return (data ?? []) as ProjectRecord[];
+}
+
+export async function getMemberProjectBySlug(
+  slug: string,
+): Promise<ProjectRecord | null> {
+  const supabase = await publicClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select(projectColumns)
+    .eq("slug", slug)
+    .is("club_id", null)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    console.warn("Member project could not be loaded.", error.message);
+    return null;
+  }
+  return (data as ProjectRecord | null) ?? null;
+}
+
+export async function getMemberNews(): Promise<NewsArticleRecord[]> {
+  const supabase = await publicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("news_articles")
+    .select(newsColumns)
+    .is("club_id", null)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.warn("Member news could not be loaded.", error.message);
+    return [];
+  }
+  return (data ?? []) as NewsArticleRecord[];
+}
+
+export async function getMemberNewsBySlug(
+  slug: string,
+): Promise<NewsArticleRecord | null> {
+  const supabase = await publicClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("news_articles")
+    .select(newsColumns)
+    .eq("slug", slug)
+    .is("club_id", null)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    console.warn("Member news article could not be loaded.", error.message);
+    return null;
+  }
+  return (data as NewsArticleRecord | null) ?? null;
+}
+
+export async function getMemberAnnouncements(): Promise<AnnouncementRecord[]> {
+  const supabase = await publicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("announcements")
+    .select(announcementColumns)
+    .is("club_id", null)
+    .eq("status", "published")
+    .order("pinned", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.warn("Member announcements could not be loaded.", error.message);
+    return [];
+  }
+  return (data ?? []) as AnnouncementRecord[];
+}
+
+export async function getMemberEvents(): Promise<EventRecord[]> {
+  const supabase = await publicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("events")
+    .select(eventColumns)
+    .is("club_id", null)
+    .eq("status", "published")
+    .order("starts_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    console.warn("Member events could not be loaded.", error.message);
+    return [];
+  }
+  return (data ?? []) as EventRecord[];
+}
+
+export async function getMemberEventBySlug(
+  slug: string,
+): Promise<EventRecord | null> {
+  const supabase = await publicClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("events")
+    .select(eventColumns)
+    .eq("slug", slug)
+    .is("club_id", null)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    console.warn("Member event could not be loaded.", error.message);
+    return null;
+  }
+  return (data as EventRecord | null) ?? null;
+}
+
+export async function getMemberDirectory(): Promise<
+  { display_name: string; role: string; approved_at: string | null }[]
+> {
+  const supabase = await publicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase.rpc("list_member_directory");
+  if (error) {
+    console.warn("Member directory could not be loaded.", error.message);
+    return [];
+  }
+  return (data ?? []) as { display_name: string; role: string; approved_at: string | null }[];
+}
+
 export function splitEventsByTime<T extends { starts_at: string }>(events: T[]) {
   const now = Date.now();
   return {
