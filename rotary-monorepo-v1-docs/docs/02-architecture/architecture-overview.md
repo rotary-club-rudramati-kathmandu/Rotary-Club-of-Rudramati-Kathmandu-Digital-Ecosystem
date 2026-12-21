@@ -39,7 +39,7 @@ Both applications use the same Supabase project and central PostgreSQL database.
 - Mobile development and builds: Expo tooling; EAS services are optional and subject to their current free-tier limits.
 - Supabase hosts the backend services (existing project).
 
-The web app is not a static export. It uses server routes/actions, cookie-based auth, and middleware/proxy. Deployment configuration must preserve Node 24/pnpm compatibility and keep Supabase secrets server-only. Cloudflare Pages/Workers was evaluated earlier but is not the selected application hosting target (see ADR-0002).
+The web app is not a static export. It uses server routes/actions, cookie-based auth, and middleware/proxy. Deployment configuration must preserve Node 24/pnpm compatibility and keep Supabase secrets server-only. Cloudflare Pages/Workers was evaluated earlier but is not the selected application hosting target (see ADR-0002); application deployment adapters and scripts for Cloudflare are removed.
 
 ## 4. Data and security principles
 
