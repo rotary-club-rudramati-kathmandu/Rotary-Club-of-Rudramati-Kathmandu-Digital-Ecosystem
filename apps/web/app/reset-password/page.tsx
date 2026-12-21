@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { PasswordRecoveryForm } from "@/components/auth/password-recovery-form";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -10,20 +9,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ResetPasswordPage() {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-3xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Checking your recovery link…
-          </p>
-        </main>
-      }
-    >
-      <ResetPasswordContent />
-    </Suspense>
-  );
+export const instant = false;
+
+export default async function ResetPasswordPage() {
+  await connection();
+  return await ResetPasswordContent();
 }
 
 async function ResetPasswordContent() {

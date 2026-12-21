@@ -7,6 +7,7 @@ import {
 } from "../lib/auth-callback.ts";
 import {
   getReissueInvitationEmailFlow,
+  isInvitationEmailDeliveryEnabled,
   sendInvitationAuthEmail,
 } from "../lib/invitation-email.ts";
 
@@ -29,6 +30,24 @@ function createAuthMock() {
     },
   };
 }
+
+test("invitation email delivery requires the explicit opt-in flag", () => {
+  const previous = process.env.EMAIL_DELIVERY_ENABLED;
+  try {
+    delete process.env.EMAIL_DELIVERY_ENABLED;
+    assert.equal(isInvitationEmailDeliveryEnabled(), false);
+    process.env.EMAIL_DELIVERY_ENABLED = "true";
+    assert.equal(isInvitationEmailDeliveryEnabled(), true);
+    process.env.EMAIL_DELIVERY_ENABLED = "false";
+    assert.equal(isInvitationEmailDeliveryEnabled(), false);
+  } finally {
+    if (previous === undefined) {
+      delete process.env.EMAIL_DELIVERY_ENABLED;
+    } else {
+      process.env.EMAIL_DELIVERY_ENABLED = previous;
+    }
+  }
+});
 
 test("initial invitations use Supabase's invite email flow", async () => {
   const { auth, calls } = createAuthMock();

@@ -73,6 +73,12 @@ Set variables in Vercel Project Settings for the appropriate environments. Never
 | `NEXT_PUBLIC_SITE_URL` | Public (`NEXT_PUBLIC_*`) | Preview/Production (and local as needed) | Canonical site origin used for Auth redirects, metadata, sitemap, robots, and origin checks. Must be a public HTTPS origin in deployed production runtime. |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only** | Preview/Production as needed; local dev only in `.env.local` | Privileged Supabase admin operations (invitation delivery/admin lookup/bootstrap). Never expose to browser/client bundles. |
 | `SUPER_ADMIN_BOOTSTRAP_TOKEN` | **Server-only, temporary** | Production (or controlled environment) only during bootstrap | One-time bootstrap bearer token for initial Super Admin creation. Remove after successful bootstrap. |
+| `EMAIL_DELIVERY_ENABLED` | Server-only | Preview/Production; keep `false` until approved | Explicit opt-in for real Resend delivery and Supabase Auth invitation emails. Leave unset/false locally and in Preview. |
+| `RESEND_API_KEY` | **Server-only** | Production only after approval | Resend API key for application notifications. Never expose to the browser. |
+| `EMAIL_FROM_ADDRESS` | Server-only | Production only after approval | Verified sender address for application email. |
+| `EMAIL_REPLY_TO_ADDRESS` | Server-only | Production only after approval | Reply-to address for application email. |
+| `EMAIL_ADMIN_NOTIFICATION_ADDRESSES` | **Server-only** | Production only after approval | Comma-separated administrator addresses for invitation delivery failure alerts. Empty or delivery-disabled means no alerts. |
+| `EMAIL_PREVIEWS_ENABLED` | Server-only | Local/controlled preview only | Enables `/admin/email-previews`. Keep `false` in production unless explicitly approved. |
 
 Security rules:
 

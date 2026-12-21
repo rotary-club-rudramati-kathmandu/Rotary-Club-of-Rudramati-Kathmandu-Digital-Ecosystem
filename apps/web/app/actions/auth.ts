@@ -18,6 +18,7 @@ import {
   expiredInvitationCookieOptions,
 } from "@/lib/invitation-cookie";
 import { getMembershipAccess } from "@/lib/membership";
+import { notifyInvitationAccepted } from "@/lib/email/workflow-notifications";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type FormActionState = {
@@ -139,7 +140,7 @@ export async function acceptInvitationAction(
 
   const supabase = await createSupabaseServerClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user?.email_confirmed_at) {
+  if (userError || !userData.user?.email_confirmed_at || !userData.user.email) {
     return {
       error:
         "Verify your invited email address before completing registration.",
@@ -198,6 +199,14 @@ export async function acceptInvitationAction(
         "Your password was saved, but your membership could not be completed. Reopen the newest invitation email and choose Complete invitation again, or contact the club administrator.",
     };
   }
+
+  // The membership is already persisted. A notification failure must not undo
+  // it; the sender logs the failure without exposing recipient details.
+  await notifyInvitationAccepted({
+    email: userData.user.email,
+    displayName: parsed.data.displayName,
+    dedupeContext: userData.user.id,
+  });
 
   cookieStore.set({
     ...expiredInvitationCookieOptions(),

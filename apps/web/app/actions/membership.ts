@@ -26,6 +26,11 @@ import {
 import { getMembershipAccess } from "@/lib/membership";
 import { databaseErrorMessage } from "@/lib/membership-action-errors";
 import {
+  getAdminNotificationRecipients,
+  notifyInvitationDeliveryFailure,
+  notifyMembershipDecision,
+} from "@/lib/email/workflow-notifications";
+import {
   INVITATION_COOKIE_NAME,
   expiredInvitationCookieOptions,
 } from "@/lib/invitation-cookie";
@@ -40,6 +45,30 @@ function isActiveAdministrator(
   return (
     access.kind === "active" &&
     (access.profile.role === "admin" || access.profile.role === "super_admin")
+  );
+}
+
+const invitationFailureSummary =
+  "The invitation email could not be delivered or confirmed. Review the invitation and provider delivery logs before retrying.";
+
+/**
+ * Alert configured administrators when an invitation email cannot be sent.
+ * Recipients come only from server environment configuration; a missing
+ * configuration is a no-op so local development never emails anyone.
+ */
+async function alertAdminsInvitationFailure(input: {
+  recipientEmail: string;
+  invitationId: string;
+}) {
+  await Promise.all(
+    getAdminNotificationRecipients().map((adminEmail) =>
+      notifyInvitationDeliveryFailure({
+        adminEmail,
+        recipientEmail: input.recipientEmail,
+        invitationId: input.invitationId,
+        errorSummary: invitationFailureSummary,
+      }),
+    ),
   );
 }
 
@@ -97,6 +126,10 @@ export async function createInvitationAction(
   const plan = await prepareInvitationDelivery(admin, parsed.data.email);
   if (plan.flow === null) {
     await recordInvitationDeliveryFailure(admin, invitationId.data);
+    await alertAdminsInvitationFailure({
+      recipientEmail: parsed.data.email,
+      invitationId: invitationId.data,
+    });
     return { error: plan.error };
   }
 
@@ -109,6 +142,10 @@ export async function createInvitationAction(
   );
 
   if (delivery.error) {
+    await alertAdminsInvitationFailure({
+      recipientEmail: parsed.data.email,
+      invitationId: invitationId.data,
+    });
     return { error: delivery.error };
   }
 
@@ -160,6 +197,7 @@ export async function reissueInvitationAction(
   }
 
   const admin = createSupabaseAdminClient();
+  let deliveryAttempted = false;
   const delivery = await deliverInvitationAfterReissue<ReissuePlan>(
     async () => {
       const siteOrigin = resolveActionSiteOrigin();
@@ -172,6 +210,9 @@ export async function reissueInvitationAction(
         invitation.data.email,
       );
       if (plan.flow === null) {
+        // Preflight failure happens before the reissue RPC, so the existing
+        // invitation record is left untouched.
+        deliveryAttempted = true;
         return { ok: false, error: plan.error };
       }
 
@@ -199,18 +240,28 @@ export async function reissueInvitationAction(
         p_token_hash: prepared.tokenHash,
         p_expires_at: prepared.expiresAt,
       }),
-    (prepared) =>
-      deliverInvitation(
+    async (prepared) => {
+      deliveryAttempted = true;
+      return deliverInvitation(
         admin,
         invitation.data.id,
         invitation.data.email,
         prepared.redirectTo,
         prepared.flow,
-      ),
+      );
+    },
     databaseErrorMessage,
   );
 
   if (delivery.error) {
+    // A failed reissue RPC (for example a cooldown rejection) never attempted
+    // delivery, so it must not trigger an invitation delivery failure alert.
+    if (deliveryAttempted) {
+      await alertAdminsInvitationFailure({
+        recipientEmail: invitation.data.email,
+        invitationId: invitation.data.id,
+      });
+    }
     return { error: delivery.error };
   }
 
@@ -274,13 +325,38 @@ export async function decideMembershipAction(
     return { error: databaseErrorMessage(error.message) };
   }
 
+  const decisionLabel =
+    parsed.data.decision === "approved"
+      ? "Membership approved."
+      : "Membership declined.";
+
+  // The decision is already persisted. Notification issues are reported in the
+  // result but never roll back the decision or expose recipient details in logs.
+  let notificationNote = "";
+  const { data: memberProfile, error: profileError } = await supabase
+    .from("member_profiles")
+    .select("email, display_name")
+    .eq("id", parsed.data.memberId)
+    .maybeSingle();
+
+  if (profileError || !memberProfile) {
+    notificationNote =
+      " The member's notification details could not be loaded; review the member record.";
+  } else {
+    const notification = await notifyMembershipDecision({
+      email: memberProfile.email,
+      displayName: memberProfile.display_name,
+      decision: parsed.data.decision,
+      dedupeContext: parsed.data.memberId,
+    });
+    if (!notification.ok) {
+      notificationNote =
+        " The member notification could not be sent; review delivery logs.";
+    }
+  }
+
   revalidatePath("/admin/members");
-  return {
-    message:
-      parsed.data.decision === "approved"
-        ? "Membership approved."
-        : "Membership declined.",
-  };
+  return { message: `${decisionLabel}${notificationNote}` };
 }
 
 export async function revokeMemberAction(
@@ -307,8 +383,31 @@ export async function revokeMemberAction(
     return { error: databaseErrorMessage(error.message) };
   }
 
+  let notificationNote = "";
+  const { data: memberProfile, error: profileError } = await supabase
+    .from("member_profiles")
+    .select("email, display_name")
+    .eq("id", memberId.data)
+    .maybeSingle();
+
+  if (profileError || !memberProfile) {
+    notificationNote =
+      " The member's notification details could not be loaded; review the member record.";
+  } else {
+    const notification = await notifyMembershipDecision({
+      email: memberProfile.email,
+      displayName: memberProfile.display_name,
+      decision: "revoked",
+      dedupeContext: memberId.data,
+    });
+    if (!notification.ok) {
+      notificationNote =
+        " The member notification could not be sent; review delivery logs.";
+    }
+  }
+
   revalidatePath("/admin/members");
-  return { message: "Membership access revoked." };
+  return { message: `Membership access revoked.${notificationNote}` };
 }
 
 export async function grantAdminRoleAction(

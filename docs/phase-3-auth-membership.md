@@ -53,9 +53,13 @@ pnpm --filter web test
 supabase test db
 ```
 
-The web app serves on `http://127.0.0.1:3001` because `.env.example` and
-`supabase/config.jsonc` use that port. Keep both values equal; Auth builds
-invitation redirect URLs from `NEXT_PUBLIC_SITE_URL`.
+The default local setup in this repository uses `http://localhost:3000`. Keep
+`NEXT_PUBLIC_SITE_URL` and `auth.site_url` aligned to the same local origin;
+Auth builds invitation and recovery redirect URLs from this value. The checked-in
+`auth.additional_redirect_urls` also allow `127.0.0.1:3000` and
+`localhost`/`127.0.0.1:3001` for supported alternate local ports, but if you use
+an alternate origin you must set `NEXT_PUBLIC_SITE_URL` and `auth.site_url` to
+that same origin before testing invitation/recovery flows.
 
 A local production build needs a public-looking site URL, because runtime code
 refuses to send invitation links to a loopback address. Use:
@@ -113,30 +117,29 @@ environment. Never put the service-role key or bootstrap token in a
 
 Before enabling member access in a hosted environment:
 
-1. Review and apply every file under `supabase/migrations/` in filename order
-   through the project's approved database migration process. Do not rely on
-   manual production edits.
-2. Keep Auth email sign-up disabled and email confirmation enabled. The
-   checked-in `supabase/config.jsonc` expresses the local configuration;
-   verify equivalent hosted Auth settings separately.
-3. Configure a production SMTP provider and review the invite and recovery
-   email templates. Supabase's default email limits are not a production mail
-   service.
-4. Allow only the deployed site's exact Auth callback/redirect URLs in the
-   hosted Auth URL configuration. Use HTTPS for the public site.
-5. Set the public Supabase URL/key and server-only service-role key in the
-   deployment environment. Confirm the host supports Next.js server routes,
-   server actions, cookies, and the Node.js runtime used by the bootstrap
-   endpoint; this app is not a static export.
-6. Perform the one-time Super Admin bootstrap only after verifying the
-   intended account, then remove the bootstrap token from the environment.
-7. Test invitation delivery, email confirmation, acceptance, pending approval,
-   rejection/revocation, password recovery, and role restrictions in a
-   non-production project before release.
+1. Continue using the existing hosted Supabase project. Do not create or select a replacement project.
+2. Inspect the hosted migration history and compare it with the repository migrations. Identify any missing migrations. The two content migrations (`20261219000000_release1_content.sql` and `20261219001000_fix_content_read_policies.sql`) are not yet applied to hosted Supabase.
+3. Review the missing migrations and obtain explicit operator approval before applying only those missing migrations in filename order. Never blindly apply every repository migration or reset the production database.
+4. Keep Auth email sign-up disabled and email confirmation enabled. The checked-in `supabase/config.jsonc` expresses the local configuration; verify equivalent hosted Auth settings separately.
+5. Configure production SMTP in the existing Supabase project under Auth SMTP settings. Review the invitation and recovery email templates. Keep `EMAIL_DELIVERY_ENABLED=false` until real delivery is explicitly approved.
+6. Allow only the deployed site's exact Auth callback and redirect URLs in the hosted Auth URL configuration. Use HTTPS for the public site.
+7. Set the public Supabase URL/key and server-only service-role key in the Vercel project environment (Preview/Production as appropriate). Vercel is the selected hosting platform; verify server routes, server actions, cookies, and the bootstrap endpoint in a Vercel Preview deployment before production.
+8. Perform the one-time Super Admin bootstrap only after verifying the intended account, then remove the bootstrap token from the environment.
+9. Test invitation delivery, email confirmation, acceptance, pending approval, rejection/revocation, password recovery, and role restrictions in preview before production release.
+
+The public site emits `robots.txt` and `sitemap.xml` only when
+`NEXT_PUBLIC_SITE_URL` is a valid absolute origin. A missing value still allows
+a build, but the sitemap is empty and `robots.txt` omits the sitemap URL. A
+malformed value fails the build with a configuration error. Production must set
+it. `next.config.ts` also sets baseline security headers (`nosniff`, frame
+denial, a permissions policy, and HSTS in production). A strict
+Content-Security-Policy is intentionally not enabled yet because it needs a
+nonce-based rollout with the Next.js runtime.
 
 Hosted configuration, migrations, SMTP, and deployment are operational
 responsibilities; this implementation does not access or modify a hosted
-project.
+project. See [`deployment-readiness.md`](deployment-readiness.md) for the
+production checklist and current readiness status.
 
 ## Validation
 
@@ -147,8 +150,8 @@ supabase test db
 ```
 
 ```sh
-pnpm --filter web test     # 47 local unit tests, no network
-supabase test db           # pgTAP suites: membership, reissue, lifecycle
+pnpm --filter web test     # unit tests, no network
+supabase test db           # pgTAP suites: membership, reissue, lifecycle, Super Admin authorization
 git diff --check
 ```
 
@@ -159,6 +162,16 @@ Database regression tests live in `supabase/tests/database/`:
 - `phase3_invitation_reissue.test.sql` — cooldown, token rotation, old links.
 - `phase3_invitation_lifecycle.test.sql` — existing users, rejected and revoked
   members, failed delivery retry, revocation metadata.
+- `phase3_super_admin_authorization.test.sql` — non-admin identities cannot
+  grant or revoke administrator roles.
+- `content_rls.test.sql` — projects, announcements and media RLS: anonymous
+  and member reads, draft visibility, member write denial, administrator
+  writes, and `club-media` storage upload rules.
+
+The membership suite clears only its fixed fixture IDs/emails inside its
+transaction before it runs, so it is repeatable against a local development
+database that was used manually. The closing `rollback` restores that local
+data. Do not run database tests against hosted/production Supabase.
 
 `supabase test db` needs a running local Supabase stack (Docker). CI runs it as
 a separate job.

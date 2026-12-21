@@ -3,7 +3,6 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { invitationValidationStateSchema } from "@rotary/shared";
 import { InvitationAcceptanceForm } from "@/components/auth/invitation-form";
 import { INVITATION_COOKIE_NAME } from "@/lib/invitation-cookie";
@@ -15,20 +14,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AcceptInvitationPage() {
-  return (
-    <Suspense
-      fallback={
-        <main id="main" className="shell max-w-3xl py-12 lg:py-16">
-          <p role="status" className="text-[15px] text-body">
-            Checking your invitation…
-          </p>
-        </main>
-      }
-    >
-      <AcceptInvitationContent />
-    </Suspense>
-  );
+export const instant = false;
+
+export default async function AcceptInvitationPage() {
+  await connection();
+  return await AcceptInvitationContent();
 }
 
 async function AcceptInvitationContent() {

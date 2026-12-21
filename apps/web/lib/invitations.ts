@@ -2,7 +2,10 @@
 import "server-only";
 
 import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { sendInvitationAuthEmail } from "@/lib/invitation-email";
+import {
+  isInvitationEmailDeliveryEnabled,
+  sendInvitationAuthEmail,
+} from "@/lib/invitation-email";
 import { createSupabaseEmailAuthClient } from "@/lib/supabase/email-auth";
 
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
@@ -10,6 +13,7 @@ type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
 export async function recordInvitationDeliveryFailure(
   admin: AdminClient,
   invitationId: string,
+  failureMessage = "The invitation email could not be delivered. The invitation remains available to reissue. No existing Auth account was deleted.",
 ) {
   const { error } = await admin.rpc("set_invitation_delivery_status", {
     p_invitation_id: invitationId,
@@ -23,10 +27,7 @@ export async function recordInvitationDeliveryFailure(
     };
   }
 
-  return {
-    error:
-      "The invitation email could not be delivered. The invitation remains available to reissue. No existing Auth account was deleted.",
-  };
+  return { error: failureMessage };
 }
 
 export async function deliverInvitation(
@@ -36,6 +37,14 @@ export async function deliverInvitation(
   redirectTo: string,
   flow: "invite" | "magiclink" = "invite",
 ) {
+  if (!isInvitationEmailDeliveryEnabled()) {
+    return recordInvitationDeliveryFailure(
+      admin,
+      invitationId,
+      "Invitation email delivery is not enabled for this environment. The invitation is saved and can be reissued after delivery is enabled.",
+    );
+  }
+
   let deliveryFailed = false;
 
   try {

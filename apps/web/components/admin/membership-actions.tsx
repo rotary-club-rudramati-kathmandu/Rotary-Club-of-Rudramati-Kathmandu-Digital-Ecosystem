@@ -42,7 +42,7 @@ export function AdminInvitationForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-auto inline-flex min-h-12 items-center justify-center rounded-[4px] bg-royal px-5 text-[14px] font-semibold text-white hover:bg-royal-dark disabled:cursor-wait disabled:opacity-70"
+        className="mt-auto inline-flex min-h-12 items-center justify-center rounded-[4px] bg-royal px-5 text-[14px] font-semibold text-white hover:bg-royal-dark disabled:cursor-wait disabled:opacity-70 sm:min-w-[220px]"
       >
         {isPending ? "Sending…" : "Send member invitation"}
       </button>
@@ -70,9 +70,9 @@ export function InvitationActions({
     invitation.status === "pending" || invitation.status === "expired";
 
   return (
-    <div className="mt-4 flex flex-wrap gap-2">
-      {canReissue ? (
-        <>
+    <div className="mt-4 sm:mt-0 sm:shrink-0">
+      <div className="flex flex-wrap items-center gap-2">
+        {canReissue ? (
           <form action={reissueAction}>
             <input
               type="hidden"
@@ -86,30 +86,34 @@ export function InvitationActions({
             >
               {reissuePending ? "Reissuing…" : "Reissue link"}
             </button>
-            <ActionFeedback state={reissueState} />
           </form>
-          <p className="basis-full text-[12px] leading-relaxed text-muted">
-            Reissuing is limited to once every five minutes and invalidates
-            earlier invitation links. Only the newest email link will work.
-          </p>
-        </>
-      ) : null}
-      {invitation.status === "pending" ? (
-        <form action={revokeAction}>
-          <input
-            type="hidden"
-            name="invitationId"
-            value={invitation.id}
-          />
-          <button
-            type="submit"
-            disabled={revokePending}
-            className="inline-flex min-h-10 items-center rounded-[4px] border border-error/30 px-3 text-[13px] font-semibold text-error hover:border-error disabled:opacity-70"
-          >
-            {revokePending ? "Revoking…" : "Revoke"}
-          </button>
-          <ActionFeedback state={revokeState} />
-        </form>
+        ) : null}
+        {invitation.status === "pending" ? (
+          <form action={revokeAction}>
+            <input
+              type="hidden"
+              name="invitationId"
+              value={invitation.id}
+            />
+            <button
+              type="submit"
+              disabled={revokePending}
+              className="inline-flex min-h-10 items-center rounded-[4px] border border-error/30 px-3 text-[13px] font-semibold text-error hover:border-error disabled:opacity-70"
+            >
+              {revokePending ? "Revoking…" : "Revoke"}
+            </button>
+          </form>
+        ) : null}
+      </div>
+      <div className="mt-2 space-y-2">
+        <ActionFeedback state={reissueState} />
+        <ActionFeedback state={revokeState} />
+      </div>
+      {canReissue ? (
+        <p className="mt-2 max-w-xs text-[12px] leading-relaxed text-muted">
+          Reissuing is limited to once every five minutes and invalidates
+          earlier invitation links. Only the newest email link will work.
+        </p>
       ) : null}
     </div>
   );
@@ -131,7 +135,9 @@ export function ReinviteMemberForm({ email }: { email: string }) {
       >
         {isPending ? "Sending…" : "Send new invitation"}
       </button>
-      <ActionFeedback state={state} />
+      <div className="mt-2">
+        <ActionFeedback state={state} />
+      </div>
     </form>
   );
 }
@@ -206,37 +212,37 @@ export function MemberAdministrativeActions({
   );
 
   return (
-    <div className="mt-4 flex flex-wrap gap-2">
-      {member.status === "active" && member.role === "member" ? (
-        <form action={revokeAction}>
-          <input type="hidden" name="memberId" value={member.id} />
-          <button
-            type="submit"
-            disabled={revokePending}
-            className="inline-flex min-h-10 items-center rounded-[4px] border border-error/30 px-3 text-[13px] font-semibold text-error hover:border-error disabled:opacity-70"
-          >
-            {revokePending ? "Revoking…" : "Revoke membership"}
-          </button>
-          <ActionFeedback state={revokeState} />
-        </form>
-      ) : null}
-      {isSuperAdmin &&
-      member.status === "active" &&
-      member.role === "member" ? (
-        <form action={grantAction}>
-          <input type="hidden" name="memberId" value={member.id} />
-          <button
-            type="submit"
-            disabled={grantPending}
-            className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy disabled:opacity-70"
-          >
-            {grantPending ? "Saving…" : "Grant administrator"}
-          </button>
-          <ActionFeedback state={grantState} />
-        </form>
-      ) : null}
-      {isSuperAdmin && member.status === "active" && member.role === "admin" ? (
-        <>
+    <div className="mt-4 sm:mt-0 sm:shrink-0">
+      <div className="flex flex-wrap items-center gap-2">
+        {member.status === "active" && member.role === "member" ? (
+          <form action={revokeAction}>
+            <input type="hidden" name="memberId" value={member.id} />
+            <button
+              type="submit"
+              disabled={revokePending}
+              className="inline-flex min-h-10 items-center rounded-[4px] border border-error/30 px-3 text-[13px] font-semibold text-error hover:border-error disabled:opacity-70"
+            >
+              {revokePending ? "Revoking…" : "Revoke membership"}
+            </button>
+          </form>
+        ) : null}
+        {isSuperAdmin &&
+        member.status === "active" &&
+        member.role === "member" ? (
+          <form action={grantAction}>
+            <input type="hidden" name="memberId" value={member.id} />
+            <button
+              type="submit"
+              disabled={grantPending}
+              className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy disabled:opacity-70"
+            >
+              {grantPending ? "Saving…" : "Grant administrator"}
+            </button>
+          </form>
+        ) : null}
+        {isSuperAdmin &&
+        member.status === "active" &&
+        member.role === "admin" ? (
           <form action={revokeAdminAction}>
             <input type="hidden" name="memberId" value={member.id} />
             <button
@@ -246,25 +252,31 @@ export function MemberAdministrativeActions({
             >
               {revokeAdminPending ? "Saving…" : "Revoke administrator"}
             </button>
-            <ActionFeedback state={revokeAdminState} />
           </form>
-          <details className="basis-full">
-            <summary className="cursor-pointer py-2 text-[13px] font-semibold text-royal">
-              Transfer Super Admin authority
-            </summary>
-            <form action={transferAction} className="mt-2">
-              <input type="hidden" name="memberId" value={member.id} />
-              <button
-                type="submit"
-                disabled={transferPending}
-                className="inline-flex min-h-10 items-center rounded-[4px] bg-navy px-3 text-[13px] font-semibold text-white hover:bg-navy-soft disabled:opacity-70"
-              >
-                {transferPending ? "Transferring…" : "Transfer to this admin"}
-              </button>
-              <ActionFeedback state={transferState} />
-            </form>
-          </details>
-        </>
+        ) : null}
+      </div>
+      <div className="mt-2 space-y-2">
+        <ActionFeedback state={revokeState} />
+        <ActionFeedback state={grantState} />
+        <ActionFeedback state={revokeAdminState} />
+      </div>
+      {isSuperAdmin && member.status === "active" && member.role === "admin" ? (
+        <details className="mt-3">
+          <summary className="cursor-pointer py-1 text-[13px] font-semibold text-royal">
+            Transfer Super Admin authority
+          </summary>
+          <form action={transferAction} className="mt-2">
+            <input type="hidden" name="memberId" value={member.id} />
+            <button
+              type="submit"
+              disabled={transferPending}
+              className="inline-flex min-h-10 items-center rounded-[4px] bg-navy px-3 text-[13px] font-semibold text-white hover:bg-navy-soft disabled:opacity-70"
+            >
+              {transferPending ? "Transferring…" : "Transfer to this admin"}
+            </button>
+            <ActionFeedback state={transferState} />
+          </form>
+        </details>
       ) : null}
     </div>
   );

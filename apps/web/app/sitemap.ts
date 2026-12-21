@@ -10,6 +10,7 @@ const publicRoutes = [
   { path: "/projects", changeFrequency: "weekly", priority: 0.8 },
   { path: "/events", changeFrequency: "weekly", priority: 0.8 },
   { path: "/news", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/announcements", changeFrequency: "weekly", priority: 0.7 },
   { path: "/membership", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
 ] as const;

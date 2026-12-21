@@ -13,8 +13,11 @@ Studio is available at [127.0.0.1:54323](http://127.0.0.1:54323) with the defaul
 
 The Phase 3 invite-only authentication and membership implementation is
 documented in [`docs/phase-3-auth-membership.md`](../docs/phase-3-auth-membership.md).
-It includes local and hosted setup requirements, the one-time Super Admin
-bootstrap, environment variables, and membership authorization behavior.
+Production setup, secrets, hosted Auth/SMTP configuration, and the current
+readiness status are in
+[`docs/deployment-readiness.md`](../docs/deployment-readiness.md). It includes
+local and hosted setup requirements, the one-time Super Admin bootstrap,
+environment variables, and membership authorization behavior.
 Database regression tests live under `supabase/tests/database/` and run with:
 
 ```sh

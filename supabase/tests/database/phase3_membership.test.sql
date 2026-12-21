@@ -2,6 +2,28 @@ begin;
 
 select plan(40);
 
+-- A local development database can already contain accounts from manual
+-- testing, including a bootstrapped Super Admin. Clear the membership state
+-- inside this transaction so the suite is repeatable. The final rollback
+-- restores the developer's local data. Do not run this file against a
+-- hosted/production Supabase database outside a controlled local test flow.
+delete from public.platform_bootstrap;
+delete from public.membership_decisions;
+delete from public.membership_audit_events;
+delete from public.membership_invitations;
+delete from public.member_profiles;
+delete from auth.users
+where email in (
+  'superadmin@example.org',
+  'member@example.org',
+  'unauthorized@example.org'
+)
+or id in (
+  '00000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000002',
+  '00000000-0000-4000-8000-000000000003'
+);
+
 insert into auth.users (
   id,
   email,
