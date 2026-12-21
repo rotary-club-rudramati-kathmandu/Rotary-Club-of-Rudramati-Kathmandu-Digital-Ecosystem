@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveMediaSrc } from "@/lib/media";
 
 type MediaAsset = {
   id: string;
   title: string;
   alt_text: string;
-  publicUrl: string;
+  mediaUrl: string;
   path: string;
   mime_type: string;
   size_bytes: number;
@@ -57,7 +58,7 @@ export function MediaPicker({
             <p className="text-[16px] font-bold text-navy">Select an image</p>
             <p className="mt-1 text-[13px] text-body">Choose an existing image from the Media Library. Upload new images from the Media Library page.</p>
           </div>
-          <button type="button" onClick={onClose} className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/30">
+          <button type="button" onClick={onClose} aria-label="Close image picker" className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/30">
             Close
           </button>
         </div>
@@ -73,21 +74,31 @@ export function MediaPicker({
           </label>
         </div>
         <div className="overflow-auto p-5" style={{ maxHeight: "calc(85vh - 170px)" }}>
-          {error ? <p role="alert" className="text-[14px] text-error">{error}</p> : null}
+          {error ? (
+            <div role="alert" className="mt-4 p-4 rounded-[4px] bg-error-bg border border-error/30">
+              <p className="text-[14px] text-error">{error}</p>
+            </div>
+          ) : null}
           {!assets && !error ? <p className="text-[14px] text-body">Loading images…</p> : null}
           {assets && filtered.length === 0 ? <p className="text-[14px] text-body">No images found.</p> : null}
           {assets && filtered.length > 0 ? (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((asset) => {
-                const selected = value === asset.publicUrl;
+                const selected = !!asset.mediaUrl && resolveMediaSrc(value) === asset.mediaUrl;
                 return (
                   <li key={asset.id}>
                     <button
                       type="button"
-                      onClick={() => onSelect(asset.publicUrl)}
+                      disabled={!asset.mediaUrl}
+                      aria-label={`Select image: ${asset.title}`}
+                      onClick={() => { if (asset.mediaUrl) onSelect(asset.mediaUrl); }}
                       className={`block w-full rounded-card border p-3 text-left transition-colors ${selected ? "border-royal bg-surface" : "border-line bg-white hover:border-line-strong"}`}
                     >
-                      <img src={asset.publicUrl} alt={asset.alt_text || asset.title} loading="lazy" className="h-32 w-full rounded-[4px] bg-paper object-cover" />
+                      {asset.mediaUrl ? (
+                        <img src={asset.mediaUrl} alt={asset.alt_text || asset.title} loading="lazy" className="h-32 w-full rounded-[4px] bg-paper object-cover" />
+                      ) : (
+                        <p className="flex h-32 items-center justify-center rounded-[4px] bg-paper px-2 text-center text-[12px] text-muted">Preview unavailable</p>
+                      )}
                       <p className="mt-2 text-[13px] font-semibold text-navy">{asset.title}</p>
                       <p className="mt-1 break-all text-[11px] text-muted">{asset.path}</p>
                       {selected ? <p className="mt-2 text-[11px] font-semibold text-royal">Selected</p> : null}

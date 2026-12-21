@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import type { MediaAssetRecord } from "@rotary/shared";
+import { MEDIA_EXPIRATION_NOTE } from "@/lib/media";
 
-type AssetWithUrl = MediaAssetRecord & { publicUrl: string };
+type AssetWithUrl = MediaAssetRecord & { mediaUrl: string };
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -30,14 +31,16 @@ export function MediaLibraryGrid({ assets }: { assets: AssetWithUrl[] }) {
       })
     : assets;
 
-  async function copy(url: string, id: string) {
+  async function copy(routeUrl: string, id: string) {
+    if (!routeUrl) return;
+    const absoluteUrl = new URL(routeUrl, window.location.origin).toString();
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(absoluteUrl);
       setCopied(id);
       window.setTimeout(() => setCopied((value) => (value === id ? null : value)), 1500);
     } catch {
       setCopied(null);
-      window.prompt("Copy image URL:", url);
+      window.prompt("Copy secure media URL:", absoluteUrl);
     }
   }
 
@@ -58,6 +61,7 @@ export function MediaLibraryGrid({ assets }: { assets: AssetWithUrl[] }) {
           Showing {filtered.length} of {assets.length}
         </p>
       </div>
+      <p className="mt-3 text-[12px] leading-relaxed text-muted">{MEDIA_EXPIRATION_NOTE}</p>
 
       {filtered.length === 0 ? (
         <p className="mt-4 rounded-card border border-line bg-white p-5 text-[14px] text-body">
@@ -68,12 +72,18 @@ export function MediaLibraryGrid({ assets }: { assets: AssetWithUrl[] }) {
           {filtered.map((asset) => (
             <li key={asset.id} className="rounded-card border border-line bg-white p-4">
               <div className="overflow-hidden rounded-[6px] border border-line bg-paper">
-                <img
-                  src={asset.publicUrl}
-                  alt={asset.alt_text || asset.title}
-                  loading="lazy"
-                  className="h-40 w-full object-cover"
-                />
+                {asset.mediaUrl ? (
+                  <img
+                    src={asset.mediaUrl}
+                    alt={asset.alt_text || asset.title}
+                    loading="lazy"
+                    className="h-40 w-full object-cover"
+                  />
+                ) : (
+                  <p className="flex h-40 items-center justify-center px-3 text-center text-[12px] text-muted">
+                    Preview unavailable for this object path.
+                  </p>
+                )}
               </div>
               <p className="mt-3 text-[14px] font-semibold text-navy">{asset.title}</p>
               {asset.alt_text ? (
@@ -88,19 +98,22 @@ export function MediaLibraryGrid({ assets }: { assets: AssetWithUrl[] }) {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => void copy(asset.publicUrl, asset.id)}
-                  className="inline-flex min-h-9 items-center rounded-[4px] border border-line-strong px-3 text-[12px] font-semibold text-navy hover:border-navy"
+                  disabled={!asset.mediaUrl}
+                  onClick={() => void copy(asset.mediaUrl, asset.id)}
+                  className="inline-flex min-h-9 items-center rounded-[4px] border border-line-strong px-3 text-[12px] font-semibold text-navy hover:border-navy disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {copied === asset.id ? "Copied URL" : "Copy URL"}
+                  {copied === asset.id ? "Copied secure URL" : "Copy secure URL"}
                 </button>
-                <a
-                  href={asset.publicUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-9 items-center rounded-[4px] border border-line-strong px-3 text-[12px] font-semibold text-royal hover:border-royal"
-                >
-                  Open image
-                </a>
+                {asset.mediaUrl ? (
+                  <a
+                    href={asset.mediaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-9 items-center rounded-[4px] border border-line-strong px-3 text-[12px] font-semibold text-royal hover:border-royal"
+                  >
+                    Open image
+                  </a>
+                ) : null}
               </div>
             </li>
           ))}

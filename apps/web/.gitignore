@@ -40,7 +40,9 @@ yarn-error.log*
 # Vercel local state
 .vercel
 
-# Local adapter/build artifacts (none; Vercel is the hosting target)
+# Local adapter/build artifacts
+.open-next/
+.wrangler/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
