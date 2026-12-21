@@ -10,7 +10,7 @@ Date: 21 December 2026
 | `supabase test db` | 112 passed |
 | Mobile `npm run typecheck` | Passed |
 | Mobile `npm run lint` | Passed |
-| Mobile Expo export | Not completed |
+| Mobile Expo export | Passed (web, iOS and Android) |
 | Browser E2E | Not run |
 | PR CI database | Passed |
 | PR CI workspace | Passed |
