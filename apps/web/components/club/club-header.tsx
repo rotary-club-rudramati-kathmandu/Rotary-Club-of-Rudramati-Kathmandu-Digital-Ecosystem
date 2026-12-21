@@ -3,6 +3,7 @@ import Link from "next/link";
 export function ClubHeader({
   club,
   isAdmin,
+  currentPath,
 }: {
   club: {
     id: string;
@@ -14,6 +15,7 @@ export function ClubHeader({
     website: string | null;
   };
   isAdmin: boolean;
+  currentPath?: string;
 }) {
   return (
     <header className="mb-8">
@@ -22,11 +24,15 @@ export function ClubHeader({
           {club.logo_url ? (
             <img
               alt={`${club.name} logo`}
+              aria-label={`Club logo: ${club.name}`}
               className="h-11 w-11 rounded-md object-cover"
               src={club.logo_url}
             />
           ) : (
-            <div className="h-11 w-11 rounded-md bg-royal flex items-center justify-center">
+            <div
+              aria-label={`${club.name} club mark`}
+              className="h-11 w-11 rounded-md bg-royal flex items-center justify-center"
+            >
               <span className="text-white font-bold text-lg">R</span>
             </div>
           )}
@@ -40,6 +46,7 @@ export function ClubHeader({
           )}
           {isAdmin && (
             <Link
+              aria-current={currentPath === `/clubs/${club.slug}/admin` ? "page" : undefined}
               href={`/clubs/${club.slug}/admin`}
               className="inline-flex min-h-11 items-center rounded-[4px] bg-royal px-4 text-[14px] font-semibold text-white hover:bg-royal-dark"
             >

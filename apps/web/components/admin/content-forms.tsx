@@ -407,11 +407,17 @@ export function DeleteContentButton({
   clubSlug?: string | null;
 }) {
   const [state, action, pending] = useActionState(deleteContentAction, initial as FormActionState);
+  const kindLabel = {
+    projects: "project",
+    news_articles: "news article",
+    announcements: "announcement",
+    events: "event",
+  }[kind];
   return (
     <form
       action={action}
       onSubmit={(event) => {
-        if (!window.confirm("Delete this record permanently?")) {
+        if (!window.confirm(`Delete this ${kindLabel} permanently?`)) {
           event.preventDefault();
         }
       }}
@@ -424,9 +430,10 @@ export function DeleteContentButton({
       <button
         type="submit"
         disabled={pending}
+        aria-label={`Delete ${kindLabel}`}
         className="inline-flex min-h-9 items-center rounded-[4px] border border-error/30 px-3 text-[12px] font-semibold text-error hover:border-error disabled:opacity-70"
       >
-        {pending ? "Deleting…" : "Delete"}
+        {pending ? "Deleting…" : `Delete ${kindLabel}`}
       </button>
       <ActionFeedback state={state} />
     </form>

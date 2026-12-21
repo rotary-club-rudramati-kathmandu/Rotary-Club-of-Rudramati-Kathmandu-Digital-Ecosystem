@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getClubAccess } from "@/lib/club-access";
+import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 
 export const metadata: Metadata = {
   title: "Member directory",
@@ -114,7 +115,9 @@ async function ClubMembersContent(access: {
           <thead>
             <tr className="border-b border-line">
               <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Name</th>
-              <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Role</th>
+                <th className="pb-3 text-[13px] font-semibold text-muted uppercase" scope="col">
+                  Role
+                </th>
               <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Joined</th>
             </tr>
           </thead>
@@ -127,9 +130,11 @@ async function ClubMembersContent(access: {
                     {profile?.display_name ?? "Member"}
                   </td>
                   <td className="py-4">
-                    <span className="inline-flex items-center rounded-[4px] bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-navy">
+                    <AdminStatusBadge
+                      tone={membership.role === "admin" ? "positive" : "neutral"}
+                    >
                       {membership.role}
-                    </span>
+                    </AdminStatusBadge>
                   </td>
                   <td className="py-4 text-[14px] text-muted">
                     {new Date(membership.created_at).toLocaleDateString()}

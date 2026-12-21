@@ -14,11 +14,12 @@ import type {
 import { formatClubDate } from "@/lib/content";
 import {
   AnnouncementForm,
+  DeleteContentButton,
   EventForm,
   NewsForm,
   ProjectForm,
-  DeleteContentButton,
 } from "@/components/admin/content-forms";
+import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 
 export const metadata: Metadata = {
   title: "Club administration",
@@ -101,10 +102,18 @@ export default async function ClubAdminPage({
         <table className="w-full text-left border-collapse mt-6">
           <thead>
             <tr className="border-b border-line">
-              <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Name</th>
-              <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Email</th>
-              <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Club role</th>
-              <th className="pb-3 text-[13px] font-semibold text-muted uppercase">Status</th>
+              <th className="pb-3 text-[13px] font-semibold text-muted uppercase" scope="col">
+                Name
+              </th>
+              <th className="pb-3 text-[13px] font-semibold text-muted uppercase" scope="col">
+                Email
+              </th>
+              <th className="pb-3 text-[13px] font-semibold text-muted uppercase" scope="col">
+                Club role
+              </th>
+              <th className="pb-3 text-[13px] font-semibold text-muted uppercase" scope="col">
+                Status
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -115,14 +124,18 @@ export default async function ClubAdminPage({
                 </td>
                 <td className="py-4 text-[14px] text-body">{m.profile?.email}</td>
                 <td className="py-4">
-                  <span className="inline-flex items-center rounded-[4px] bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-navy">
+                  <AdminStatusBadge
+                    tone={m.role === "admin" ? "positive" : "neutral"}
+                  >
                     {m.role}
-                  </span>
+                  </AdminStatusBadge>
                 </td>
                 <td className="py-4">
-                  <span className="inline-flex items-center rounded-[4px] bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-success">
+                  <AdminStatusBadge
+                    tone={m.status === "active" ? "positive" : "neutral"}
+                  >
                     {m.status}
-                  </span>
+                  </AdminStatusBadge>
                 </td>
               </tr>
             ))}
