@@ -3,7 +3,7 @@
 Date: 21 December 2026
 Worktree: `/tmp/rotary-portal-platform`
 Branch: `feat/portal-platform`
-HEAD: `8eea396`
+HEAD: `dc8379e`
 PR: #7
 
 ## Completed
