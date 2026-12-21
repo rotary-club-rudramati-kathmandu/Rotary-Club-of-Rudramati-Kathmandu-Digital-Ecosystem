@@ -5,6 +5,7 @@ import { clubContent } from "@/content/homepage";
 import { PageIntro } from "@/components/site/page-intro";
 import { ProjectCard } from "@/components/site/project-card";
 import { formatClubDate, getPublishedNews } from "@/lib/content";
+import { resolveMediaSrc } from "@/lib/media";
 
 export const metadata: Metadata = {
   title: "News and Updates",
@@ -36,10 +37,10 @@ export default async function NewsPage() {
             <ul className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {published.map((article) => (
                 <li key={article.id} className="rounded-card border border-line bg-white p-5 shadow-card">
-                  {article.cover_image_url ? (
+                  {resolveMediaSrc(article.cover_image_url) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={article.cover_image_url}
+                      src={resolveMediaSrc(article.cover_image_url)!}
                       alt={article.title}
                       className="mb-4 aspect-video w-full rounded-[6px] object-cover"
                     />

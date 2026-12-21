@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { MediaPicker } from "@/components/admin/media-picker";
+import { resolveMediaSrc } from "@/lib/media";
 import type {
   AnnouncementRecord,
   EventRecord,
@@ -272,7 +273,7 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
       <ImageUrlField
         name="imageUrl"
         label="Image (optional)"
-        defaultValue={project?.image_url ?? ""}
+        defaultValue={resolveMediaSrc(project?.image_url) ?? project?.image_url ?? ""}
         placeholder="Paste an image URL or select from the Media Library"
       />
       <StatusFields status={project?.status ?? "draft"} visibility={project?.visibility ?? "public"} />
@@ -307,7 +308,7 @@ export function NewsForm({ article }: { article?: NewsArticleRecord }) {
         <ImageUrlField
           name="imageUrl"
           label="Cover image (optional)"
-          defaultValue={article?.cover_image_url ?? ""}
+          defaultValue={resolveMediaSrc(article?.cover_image_url) ?? article?.cover_image_url ?? ""}
           placeholder="Paste an image URL or select from the Media Library"
         />
       </div>

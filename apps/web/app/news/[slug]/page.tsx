@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { resolveMediaSrc } from "@/lib/media";
 import { clubContent } from "@/content/homepage";
 import { ProjectDetail } from "@/components/site/project-detail";
 import { formatClubDate, getPublishedNewsBySlug } from "@/lib/content";
@@ -51,10 +52,10 @@ export default async function NewsArticlePage({ params }: RouteProps) {
           </div>
         </section>
         <article className="shell max-w-3xl py-12 lg:py-16">
-          {article.cover_image_url ? (
+          {resolveMediaSrc(article.cover_image_url) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={article.cover_image_url}
+              src={resolveMediaSrc(article.cover_image_url)!}
               alt={article.title}
               className="mb-8 aspect-video w-full rounded-card object-cover"
             />

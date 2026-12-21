@@ -9,6 +9,7 @@ import { AdminSection } from "@/components/admin/admin-section";
 import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 import { requireActiveAdmin } from "@/lib/admin-access";
 import { formatClubDate } from "@/lib/content";
+import { resolveMediaSrc } from "@/lib/media";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ProjectRecord } from "@rotary/shared";
 
@@ -87,7 +88,7 @@ async function Content() {
           ) : (
             <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {projects.map((project) => {
-                const imageUrl = project.image_url?.trim();
+                const imageUrl = resolveMediaSrc(project.image_url);
                 return (
                   <li key={project.id} className="flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">

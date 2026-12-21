@@ -28,8 +28,9 @@ export function ProjectCard({
       <div className="relative aspect-[16/10] bg-surface">
         {project.image && project.imageAlt ? (
           <Image
-            src={project.image}
-            alt={project.imageAlt}
+                         src={project.image}
+             alt={project.imageAlt}
+             unoptimized={typeof project.image === "string" && project.image.startsWith("/api/media/")}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"

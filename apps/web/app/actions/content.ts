@@ -11,6 +11,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { resolveContentWriteMetadata } from "@/lib/content-metadata";
+import { isSafeMediaObjectPath, mediaRouteUrl } from "@/lib/media";
 import { getMembershipAccess } from "@/lib/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { FormActionState } from "./auth";
@@ -403,6 +404,9 @@ export async function uploadMediaAction(
 
   const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `uploads/${crypto.randomUUID()}.${extension}`;
+  if (!isSafeMediaObjectPath(path)) {
+    return { error: "The image path is invalid." };
+  }
   const { error: uploadError } = await context.supabase.storage
     .from("club-media")
     .upload(path, file, { contentType: file.type, upsert: false });
@@ -427,8 +431,11 @@ export async function uploadMediaAction(
   }
 
   revalidatePath("/admin/media");
-  const { data: publicUrl } = context.supabase.storage.from("club-media").getPublicUrl(path);
+  const mediaUrl = mediaRouteUrl(path);
+  if (!mediaUrl) {
+    return { error: "The image path is invalid." };
+  }
   return {
-    message: `Image uploaded. Public URL: ${publicUrl.publicUrl}`,
+    message: `Image uploaded. Secure URL: ${mediaUrl}`,
   };
 }

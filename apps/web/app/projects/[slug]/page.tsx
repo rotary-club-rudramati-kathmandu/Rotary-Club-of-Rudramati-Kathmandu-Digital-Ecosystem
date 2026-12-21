@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { resolveMediaSrc } from "@/lib/media";
 import { clubContent } from "@/content/homepage";
 import { ProjectDetail } from "@/components/site/project-detail";
 import {
@@ -55,10 +56,10 @@ export default async function ProjectPage({ params }: RouteProps) {
           </div>
         </section>
         <article className="shell max-w-3xl py-12 lg:py-16">
-          {published.image_url ? (
+          {resolveMediaSrc(published.image_url) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={published.image_url}
+              src={resolveMediaSrc(published.image_url)!}
               alt={published.title}
               className="mb-8 aspect-video w-full rounded-card object-cover"
             />

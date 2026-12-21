@@ -70,7 +70,7 @@ body {
 }
 
 :where(a, button, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-gold);
+  outline: 3px solid var(--color-navy);
   outline-offset: 3px;
   border-radius: 2px;
 }

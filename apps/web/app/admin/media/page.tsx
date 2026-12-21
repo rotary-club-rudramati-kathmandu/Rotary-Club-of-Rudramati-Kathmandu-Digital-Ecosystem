@@ -7,6 +7,7 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminSection } from "@/components/admin/admin-section";
 import { MediaLibraryGrid } from "@/components/admin/media-library";
 import { requireActiveAdmin } from "@/lib/admin-access";
+import { mediaRouteUrl, MEDIA_EXPIRATION_NOTE } from "@/lib/media";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { MediaAssetRecord } from "@rotary/shared";
 
@@ -33,7 +34,7 @@ async function Content() {
 
   const withUrls = assets.map((asset) => ({
     ...asset,
-    publicUrl: supabase.storage.from(asset.bucket).getPublicUrl(asset.path).data.publicUrl,
+    mediaUrl: mediaRouteUrl(asset.path) ?? "",
   }));
 
   return (
@@ -41,7 +42,7 @@ async function Content() {
       <AdminPageHeader
         eyebrow="Club operations"
         title="Media library"
-        description="Upload images to Supabase Storage and reuse them across projects, news, events and announcements. Only administrators can upload."
+        description="Upload images to private Supabase Storage and reuse them across projects, news, events and announcements. Only administrators can upload."
         action={<span className="inline-flex items-center rounded-full bg-surface px-3 py-1 text-[12px] font-semibold text-royal">{withUrls.length} image{withUrls.length === 1 ? "" : "s"}</span>}
       />
 
@@ -52,7 +53,7 @@ async function Content() {
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <AdminSection title="Upload an image" description="JPEG, PNG, WebP or GIF. Maximum 5 MB. Files are stored in the public club-media bucket.">
+        <AdminSection title="Upload an image" description="JPEG, PNG, WebP or GIF. Maximum 5 MB. Files are stored in the private club-media bucket and served through short-lived signed links after access checks.">
           <MediaUploadForm />
         </AdminSection>
         <AdminSection title="Using media in content" description="A shared source for content images.">
@@ -61,7 +62,7 @@ async function Content() {
               <span className="font-semibold text-navy">Copy URL</span> from an asset below, then paste/select it in a project, news or event image field.
             </li>
             <li className="rounded-card border border-line bg-paper px-4 py-3">
-              <span className="font-semibold text-navy">Public bucket</span>: this bucket is public by current Release 1 configuration. Upload only images intended for public website/app use. Do not upload confidential member documents here.
+              <span className="font-semibold text-navy">Private bucket</span>: {MEDIA_EXPIRATION_NOTE} Do not upload confidential member documents here.
             </li>
             <li className="rounded-card border border-line bg-paper px-4 py-3">
               <span className="font-semibold text-navy">Deletion</span> is not exposed in this UI because existing content may reference uploaded files. Remove references before any manual storage cleanup.
@@ -71,7 +72,7 @@ async function Content() {
       </div>
 
       <div className="mt-6">
-        <AdminSection title={`Uploaded images (${withUrls.length})`} description="Search and copy image URLs for content forms.">
+        <AdminSection title={`Uploaded images (${withUrls.length})`} description="Search previews and copy secure portal media URLs for content forms.">
           {withUrls.length === 0 ? (
             <AdminEmptyState title="No images uploaded yet">
               Upload an image using the form above. Once uploaded, it can be reused across content records without re-uploading.

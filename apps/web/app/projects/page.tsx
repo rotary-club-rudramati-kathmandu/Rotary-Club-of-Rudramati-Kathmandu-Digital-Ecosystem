@@ -4,6 +4,7 @@ import { clubContent } from "@/content/homepage";
 import { PageIntro } from "@/components/site/page-intro";
 import { ProjectCard } from "@/components/site/project-card";
 import { formatClubDate, getPublishedProjects } from "@/lib/content";
+import { resolveMediaSrc } from "@/lib/media";
 
 export const metadata: Metadata = {
   title: "Projects and Impact",
@@ -38,8 +39,8 @@ export default async function ProjectsPage() {
                       category: project.category,
                       description: project.summary,
                       date: project.project_date ? formatClubDate(project.project_date) : "Published update",
-                      image: project.image_url,
-                      imageAlt: project.image_url ? project.title : null,
+                      image: resolveMediaSrc(project.image_url),
+                      imageAlt: resolveMediaSrc(project.image_url) ? project.title : null,
                     }}
                     actionLabel="View project details"
                   />

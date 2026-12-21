@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { NextResponse } from "next/server";
+import { mediaRouteUrl } from "@/lib/media";
 import { getMembershipAccess } from "@/lib/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -26,7 +27,7 @@ export async function GET() {
 
   const assets = (data ?? []).map((asset) => ({
     ...asset,
-    publicUrl: supabase.storage.from(asset.bucket).getPublicUrl(asset.path).data.publicUrl,
+    mediaUrl: mediaRouteUrl(asset.path) ?? "",
   }));
 
   return NextResponse.json({ assets });
