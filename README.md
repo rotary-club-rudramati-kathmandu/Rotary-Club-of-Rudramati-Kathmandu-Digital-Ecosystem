@@ -42,7 +42,7 @@ Run `pnpm check` before opening a PR. GitHub Actions also runs the web unit test
   approval, role administration, RLS, and database regression tests. See the
   [Phase 3 guide](docs/phase-3-auth-membership.md).
 - The mobile member app is implemented locally and verified on Expo web; physical iPhone/Android testing is still pending. Content modules (projects, news, events, announcements, media) are wired to local Supabase only; the new migrations have not been applied to hosted Supabase.
-- The hosting platform is selected: **Vercel** (Next.js web app in `apps/web`, deployed via Vercel GitHub integration). Cloudflare was previously evaluated and is no longer the application hosting/deployment target. Vercel project setup, environment variables, existing hosted Supabase Auth URL/redirect configuration, SMTP, secrets, Super Admin bootstrap, and backup/rollback procedures still require configuration and verification. See the
+- The hosting platform is **Vercel** (Next.js web app in `apps/web`, deployed via Vercel GitHub integration). Cloudflare is not used for application hosting or deployment; Cloudflare may still be used independently for DNS if chosen. Vercel project setup, environment variables, existing hosted Supabase Auth URL/redirect configuration, SMTP, secrets, Super Admin bootstrap, and backup/rollback procedures still require configuration and verification. See the
   [Vercel deployment runbook](docs/deployment/vercel-deployment.md), the
   [deployment readiness runbook](docs/deployment-readiness.md), and the
   [development roadmap](rotary-monorepo-v1-docs/docs/04-development-roadmap/README.md).

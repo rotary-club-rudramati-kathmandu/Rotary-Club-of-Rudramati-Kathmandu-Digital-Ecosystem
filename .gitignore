@@ -31,5 +31,3 @@ opencode.json
 
 # Local development secrets / local runtime artifacts (do not commit)
 .dev.vars*
-.open-next/
-.wrangler/
