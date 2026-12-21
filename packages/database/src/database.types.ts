@@ -73,6 +73,123 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"announcements": {
+                  Row: {
+                    "body": string,"club_id": string | null,"created_at": string,"created_by": string | null,"id": string,"pinned": boolean,"published_at": string | null,"status": Database["public"]['Enums']["content_status"],"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["content_visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"pinned"?: boolean,"published_at"?: string | null,"status"?: Database["public"]['Enums']["content_status"],"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Update: {
+                    "body"?: string,"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"pinned"?: boolean,"published_at"?: string | null,"status"?: Database["public"]['Enums']["content_status"],"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Relationships: [
+
+                  ]
+                },"clubs": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"description": string,"email": string | null,"id": string,"logo_url": string | null,"name": string,"parent_club_id": string | null,"slug": string,"status": Database["public"]['Enums']["club_status"],"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"email"?: string,"id"?: string,"logo_url"?: string | null,"name": string,"parent_club_id"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["club_status"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"email"?: string,"id"?: string,"logo_url"?: string | null,"name"?: string,"parent_club_id"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["club_status"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clubs_parent_club_id_fkey"
+      columns: ["parent_club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"club_memberships": {
+                  Row: {
+                    "club_id": string,"created_at": string,"id": string,"role": Database["public"]['Enums']["club_role"],"status": Database["public"]['Enums']["club_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["club_role"],"status"?: Database["public"]['Enums']["club_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["club_role"],"status"?: Database["public"]['Enums']["club_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "club_memberships_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "club_memberships_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "auth.users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "club_id": string | null,"created_at": string,"created_by": string | null,"description": string,"ends_at": string | null,"id": string,"location": string | null,"published_at": string | null,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["content_status"],"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["content_visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description": string,"ends_at"?: string | null,"id"?: string,"location"?: string | null,"published_at"?: string | null,"slug": string,"starts_at": string,"status"?: Database["public"]['Enums']["content_status"],"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Update: {
+                    "club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"ends_at"?: string | null,"id"?: string,"location"?: string | null,"published_at"?: string | null,"slug"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["content_status"],"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Relationships: [
+
+                  ]
+                },"media_assets": {
+                  Row: {
+                    "alt_text": string,"bucket": string,"club_id": string | null,"created_at": string,"id": string,"mime_type": string,"path": string,"size_bytes": number,"title": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string,"bucket"?: string,"club_id"?: string | null,"created_at"?: string,"id"?: string,"mime_type": string,"path": string,"size_bytes": number,"title": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "alt_text"?: string,"bucket"?: string,"club_id"?: string | null,"created_at"?: string,"id"?: string,"mime_type"?: string,"path"?: string,"size_bytes"?: number,"title"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+
+                  ]
+                },"news_articles": {
+                  Row: {
+                    "author_id": string | null,"body": string,"category": string,"club_id": string | null,"cover_image_url": string | null,"created_at": string,"id": string,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["content_status"],"summary": string,"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["content_visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"category"?: string,"club_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string,"id"?: string,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["content_status"],"summary": string,"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"category"?: string,"club_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string,"id"?: string,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["content_status"],"summary"?: string,"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Relationships: [
+
+                  ]
+                },"projects": {
+                  Row: {
+                    "body": string,"category": string,"club_id": string | null,"created_at": string,"created_by": string | null,"featured": boolean,"id": string,"image_url": string | null,"location": string | null,"project_date": string | null,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["content_status"],"summary": string,"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["content_visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"category"?: string,"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"featured"?: boolean,"id"?: string,"image_url"?: string | null,"location"?: string | null,"project_date"?: string | null,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["content_status"],"summary": string,"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"club_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"featured"?: boolean,"id"?: string,"image_url"?: string | null,"location"?: string | null,"project_date"?: string | null,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["content_status"],"summary"?: string,"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["content_visibility"]
+                  }
+                  Relationships: [
+
+                  ]
                 },"platform_bootstrap": {
                   Row: {
                     "initialized_at": string,"singleton": boolean,"super_admin_id": string,"updated_at": string
@@ -131,10 +248,16 @@ isOneToOne: false
                            },
 "validate_membership_invitation":
 { Args: { "p_token_hash": string }; Returns: string
-                           }
+                            },
+            "create_club":
+{ Args: { "p_description": string,"p_email": string,"p_name": string,"p_parent_club_id"?: string,"p_slug": string,"p_website": string }; Returns: string
+                            },
+            "create_club_membership":
+{ Args: { "p_club_id": string,"p_role": Database["public"]['Enums']["club_role"],"p_status": Database["public"]['Enums']["club_status"],"p_user_id": string }; Returns: string
+                            }
           }
           Enums: {
-            "invitation_status": "pending"|"accepted"|"expired"|"revoked","membership_decision": "approved"|"rejected"|"revoked","membership_role": "member"|"admin"|"super_admin","membership_status": "pending"|"active"|"rejected"|"revoked"
+            "club_role": "admin"|"member","club_status": "active"|"inactive","content_status": "draft"|"published"|"archived","content_visibility": "public"|"members","invitation_status": "pending"|"accepted"|"expired"|"revoked","membership_decision": "approved"|"rejected"|"revoked","membership_role": "member"|"admin"|"super_admin","membership_status": "pending"|"active"|"rejected"|"revoked"
           }
           CompositeTypes: {
             [_ in never]: never
