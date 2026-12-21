@@ -246,11 +246,13 @@ function PublishHint() {
   );
 }
 
-export function ProjectForm({ project }: { project?: ProjectRecord }) {
+export function ProjectForm({ project, clubId = null, clubSlug = null }: { project?: ProjectRecord; clubId?: string | null; clubSlug?: string | null }) {
   const [state, action, pending] = useActionState(saveProjectAction, initial);
   return (
     <form action={action} className="grid gap-4">
       {project ? <input type="hidden" name="id" value={project.id} /> : null}
+      {clubId ? <input type="hidden" name="clubId" value={clubId} /> : null}
+      {clubSlug ? <input type="hidden" name="clubSlug" value={clubSlug} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="title" label="Title" defaultValue={project?.title} maxLength={160} />
         <TextField
@@ -284,11 +286,13 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
   );
 }
 
-export function NewsForm({ article }: { article?: NewsArticleRecord }) {
+export function NewsForm({ article, clubId = null, clubSlug = null }: { article?: NewsArticleRecord; clubId?: string | null; clubSlug?: string | null }) {
   const [state, action, pending] = useActionState(saveNewsAction, initial);
   return (
     <form action={action} className="grid gap-4">
       {article ? <input type="hidden" name="id" value={article.id} /> : null}
+      {clubId ? <input type="hidden" name="clubId" value={clubId} /> : null}
+      {clubSlug ? <input type="hidden" name="clubSlug" value={clubSlug} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="title" label="Title" defaultValue={article?.title} maxLength={160} />
         <TextField
@@ -319,11 +323,13 @@ export function NewsForm({ article }: { article?: NewsArticleRecord }) {
   );
 }
 
-export function EventForm({ event }: { event?: EventRecord }) {
+export function EventForm({ event, clubId = null, clubSlug = null }: { event?: EventRecord; clubId?: string | null; clubSlug?: string | null }) {
   const [state, action, pending] = useActionState(saveEventAction, initial);
   return (
     <form action={action} className="grid gap-4">
       {event ? <input type="hidden" name="id" value={event.id} /> : null}
+      {clubId ? <input type="hidden" name="clubId" value={clubId} /> : null}
+      {clubSlug ? <input type="hidden" name="clubSlug" value={clubSlug} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="title" label="Title" defaultValue={event?.title} maxLength={160} />
         <TextField
@@ -362,8 +368,12 @@ export function EventForm({ event }: { event?: EventRecord }) {
 
 export function AnnouncementForm({
   announcement,
+  clubId = null,
+  clubSlug = null,
 }: {
   announcement?: AnnouncementRecord;
+  clubId?: string | null;
+  clubSlug?: string | null;
 }) {
   const [state, action, pending] = useActionState(
     saveAnnouncementAction,
@@ -372,6 +382,8 @@ export function AnnouncementForm({
   return (
     <form action={action} className="grid gap-4">
       {announcement ? <input type="hidden" name="id" value={announcement.id} /> : null}
+      {clubId ? <input type="hidden" name="clubId" value={clubId} /> : null}
+      {clubSlug ? <input type="hidden" name="clubSlug" value={clubSlug} /> : null}
       <TextField name="title" label="Title" defaultValue={announcement?.title} maxLength={160} />
       <TextArea name="body" label="Message" defaultValue={announcement?.body} rows={5} maxLength={4000} />
       <StatusFields status={announcement?.status ?? "draft"} visibility={announcement?.visibility ?? "public"} />
@@ -386,16 +398,26 @@ export function AnnouncementForm({
 export function DeleteContentButton({
   id,
   kind,
+  clubId = null,
+  clubSlug = null,
 }: {
   id: string;
   kind: "projects" | "news_articles" | "announcements" | "events";
+  clubId?: string | null;
+  clubSlug?: string | null;
 }) {
   const [state, action, pending] = useActionState(deleteContentAction, initial as FormActionState);
+  const kindLabel = {
+    projects: "project",
+    news_articles: "news article",
+    announcements: "announcement",
+    events: "event",
+  }[kind];
   return (
     <form
       action={action}
       onSubmit={(event) => {
-        if (!window.confirm("Delete this record permanently?")) {
+        if (!window.confirm(`Delete this ${kindLabel} permanently?`)) {
           event.preventDefault();
         }
       }}
@@ -403,12 +425,15 @@ export function DeleteContentButton({
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
+      {clubId ? <input type="hidden" name="clubId" value={clubId} /> : null}
+      {clubSlug ? <input type="hidden" name="clubSlug" value={clubSlug} /> : null}
       <button
         type="submit"
         disabled={pending}
+        aria-label={`Delete ${kindLabel}`}
         className="inline-flex min-h-9 items-center rounded-[4px] border border-error/30 px-3 text-[12px] font-semibold text-error hover:border-error disabled:opacity-70"
       >
-        {pending ? "Deleting…" : "Delete"}
+        {pending ? "Deleting…" : `Delete ${kindLabel}`}
       </button>
       <ActionFeedback state={state} />
     </form>

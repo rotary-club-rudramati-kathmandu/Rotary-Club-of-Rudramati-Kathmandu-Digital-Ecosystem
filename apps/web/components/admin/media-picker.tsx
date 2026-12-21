@@ -57,7 +57,7 @@ export function MediaPicker({
             <p className="text-[16px] font-bold text-navy">Select an image</p>
             <p className="mt-1 text-[13px] text-body">Choose an existing image from the Media Library. Upload new images from the Media Library page.</p>
           </div>
-          <button type="button" onClick={onClose} className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/30">
+          <button type="button" onClick={onClose} aria-label="Close image picker" className="inline-flex min-h-10 items-center rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-navy hover:border-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/30">
             Close
           </button>
         </div>
@@ -73,7 +73,11 @@ export function MediaPicker({
           </label>
         </div>
         <div className="overflow-auto p-5" style={{ maxHeight: "calc(85vh - 170px)" }}>
-          {error ? <p role="alert" className="text-[14px] text-error">{error}</p> : null}
+          {error ? (
+            <div role="alert" className="mt-4 p-4 rounded-[4px] bg-error-bg border border-error/30">
+              <p className="text-[14px] text-error">{error}</p>
+            </div>
+          ) : null}
           {!assets && !error ? <p className="text-[14px] text-body">Loading images…</p> : null}
           {assets && filtered.length === 0 ? <p className="text-[14px] text-body">No images found.</p> : null}
           {assets && filtered.length > 0 ? (
@@ -84,6 +88,7 @@ export function MediaPicker({
                   <li key={asset.id}>
                     <button
                       type="button"
+                      aria-label={`Select image: ${asset.title}`}
                       onClick={() => onSelect(asset.publicUrl)}
                       className={`block w-full rounded-card border p-3 text-left transition-colors ${selected ? "border-royal bg-surface" : "border-line bg-white hover:border-line-strong"}`}
                     >
