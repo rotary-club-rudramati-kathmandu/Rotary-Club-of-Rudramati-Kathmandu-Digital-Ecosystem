@@ -1,26 +1,41 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
+import { colors as tokens, spacing as tokenSpacing } from '@rotary/shared';
 import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: tokens.text.primary,
+    background: tokens.neutral.white,
+    backgroundElement: tokens.neutral.surface,
+    backgroundSelected: tokens.neutral.surfaceStrong,
+    textSecondary: tokens.text.muted,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: tokens.text.inverse,
+    background: tokens.brand.navy,
+    backgroundElement: tokens.brand.navySoft,
+    backgroundSelected: tokens.neutral.borderOnDark,
+    textSecondary: tokens.text.inverseMuted,
+  },
+  brand: {
+    royal: tokens.brand.royalBlue,
+    royalDark: tokens.brand.royalBlueDark,
+    gold: tokens.brand.gold,
+    goldDark: tokens.brand.goldDark,
+    navy: tokens.brand.navy,
+    navySoft: tokens.brand.navySoft,
+    paper: tokens.neutral.paper,
+    surface: tokens.neutral.surface,
+    border: tokens.neutral.border,
+    body: tokens.text.body,
+    muted: tokens.text.muted,
+    white: tokens.neutral.white,
+    success: tokens.semantic.success,
+    successBg: tokens.semantic.successBg,
+    warning: tokens.semantic.warning,
+    warningBg: tokens.semantic.warningBg,
+    error: tokens.semantic.error,
+    errorBg: tokens.semantic.errorBg,
+    onGold: tokens.text.onGold,
   },
 } as const;
 
@@ -28,19 +43,15 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
-    sans: 'normal',
+    sans: 'sans-serif',
     serif: 'serif',
-    rounded: 'normal',
+    rounded: 'sans-serif',
     mono: 'monospace',
   },
   web: {
@@ -53,12 +64,12 @@ export const Fonts = Platform.select({
 
 export const Spacing = {
   half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+  one: tokenSpacing[1],
+  two: tokenSpacing[2],
+  three: tokenSpacing[4],
+  four: tokenSpacing[6],
+  five: tokenSpacing[8],
+  six: tokenSpacing[16],
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
