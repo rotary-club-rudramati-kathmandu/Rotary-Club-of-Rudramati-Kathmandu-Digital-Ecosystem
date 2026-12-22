@@ -1,0 +1,30 @@
+You are given a Figma export package.
+
+Files included:
+- index.html: generated HTML structure and inline CSS from Figma.
+- tokens.css: design tokens (colour/spacing variables, text styles) as CSS custom properties and classes.
+- design.json: the exact design data exported by Figma (REST API format). Authoritative for any value index.html gets wrong.
+- images/: local image assets referenced by index.html.
+- vectors/: icons and vector shapes as SVG files referenced by index.html.
+- references/: screenshot(s) of the selected Figma layer or frame.
+- README.md: package notes, including where to get each font.
+
+Goal:
+Recreate the reference screenshot as a clean, production-ready HTML/CSS implementation.
+
+Rules:
+1. Use index.html as the source of truth for layout, dimensions, spacing, and asset paths. Do not change the structure or layout logic.
+2. Keep local asset paths (images/, vectors/) exactly as provided. Do not replace them with remote URLs or placeholders.
+3. Compare the code against the screenshot(s) in references/ and improve visual accuracy.
+4. Preserve all <a href="..."> hyperlinks and target attributes from index.html on buttons, links, and images.
+5. Use semantic HTML for what the screenshot shows: <button> for buttons (unless already wrapped in or rendered as an <a href="..."> link), <input>/<textarea> for fields, <nav> and <a> for navigation, proper interactive elements for pagination and controls, plus lists, forms and headings. Do this without changing layout, spacing, dimensions, or visual appearance.
+6. Match font families, sizes, weights and line heights exactly as defined in the code. Do not approximate typography.
+7. Replace hard-coded colours and text styles with the matching custom properties and classes from tokens.css, so the design system is reused consistently.
+8. When index.html and the screenshot disagree, look up the exact value (colours, fonts, spacing, effects, variables) in design.json.
+9. Use pure HTML and CSS only (no Tailwind or other frameworks) unless I ask for one.
+10. Return the FULL, COMPLETE, WORKING code (entire index.html and all required CSS), not partial snippets.
+
+Package summary:
+- 42 exported image asset(s)
+- 261 vector file(s)
+- 4 reference screenshot(s)
