@@ -26,6 +26,7 @@ function iconForItem(item: AdminNavigationItem): AdminIconName {
     case "/admin/members":
       return "members";
     case "/admin/email-previews":
+    case "/admin/email-notifications":
       return "email";
     case "/admin/projects":
       return "projects";

@@ -1,129 +1,98 @@
 import "server-only";
 
-import { getSiteOrigin } from "@/lib/invitation-token";
 import type { EmailDeliveryOutcome } from "./application-sender";
-import { sendApplicationEmail } from "./send";
-import {
-  adminInvitationDeliveryFailureTemplate,
-  invitationAcceptedTemplate,
-  membershipApprovedTemplate,
-  membershipRejectedTemplate,
-  membershipStatusChangedTemplate,
-} from "./templates";
+import { asNotificationDb } from "@/lib/notifications/db";
+import { processNotificationQueue } from "@/lib/notifications/queue";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type NotifyResult = {
   ok: boolean;
   error: string | null;
   skipped?: boolean;
-  outcome?: EmailDeliveryOutcome;
+  outcome?: EmailDeliveryOutcome | string;
 };
-type MessageInput = Parameters<typeof sendApplicationEmail>[0];
+
+async function runQueuedNotifications(): Promise<NotifyResult> {
+  try {
+    const summary = await processNotificationQueue({
+      limitEvents: 5,
+      limitDeliveries: 20,
+    });
+    if (!summary.ok) {
+      return {
+        ok: false,
+        error: "The notification could not be prepared.",
+        outcome: summary.code,
+      };
+    }
+    return {
+      ok: true,
+      error: null,
+      skipped: (summary.skippedDeliveries ?? 0) > 0,
+      outcome: summary.skippedDeliveries ? "disabled" : "sent",
+    };
+  } catch {
+    // Defensive: a malformed configuration or queue error must not escape into
+    // an action whose database change already committed.
+    return { ok: false, error: "The notification could not be prepared." };
+  }
+}
 
 /**
- * Notification helpers never throw. Membership decisions and invitation
- * acceptance are persisted before these helpers are called; a failure here is
- * logged by the sender and surfaced as a safe result, never rolled back.
+ * Membership decisions and invitation acceptance are committed through
+ * database RPCs. Triggers create the durable outbox event in the same
+ * transaction, so these helpers only wake the shared worker after commit.
  */
-export async function notifyInvitationAccepted(input: {
+export async function notifyInvitationAccepted(_input: {
   email: string;
   displayName: string;
   dedupeContext?: string;
 }): Promise<NotifyResult> {
-  return notify(() => {
-    const site = getSiteOrigin();
-    const rendered = invitationAcceptedTemplate({
-      recipientName: input.displayName,
-      statusUrl: `${site}/pending-approval`,
-    });
-    return {
-      ...rendered,
-      to: input.email,
-      templateId: "invitation-accepted",
-      dedupeKey: `invitation-accepted:${input.dedupeContext ?? input.email.toLowerCase()}`,
-    };
-  });
+  void _input;
+  return runQueuedNotifications();
 }
 
-export async function notifyMembershipDecision(input: {
+export async function notifyMembershipDecision(_input: {
   email: string;
   displayName: string;
   decision: "approved" | "rejected" | "revoked";
   dedupeContext?: string;
 }): Promise<NotifyResult> {
-  return notify(() => {
-    const site = getSiteOrigin();
-    const templateId =
-      input.decision === "approved"
-        ? "membership-approved"
-        : input.decision === "rejected"
-          ? "membership-rejected"
-          : "membership-status-changed";
-    const rendered =
-      input.decision === "approved"
-        ? membershipApprovedTemplate({
-            recipientName: input.displayName,
-            signInUrl: `${site}/login`,
-          })
-        : input.decision === "rejected"
-          ? membershipRejectedTemplate({
-              recipientName: input.displayName,
-              contactUrl: `${site}/contact`,
-            })
-          : membershipStatusChangedTemplate({
-              recipientName: input.displayName,
-              status: "Revoked",
-              message:
-                "Your membership access has been changed by a club administrator. If you need clarification, please contact the club.",
-              contactUrl: `${site}/contact`,
-            });
-
-    return {
-      ...rendered,
-      to: input.email,
-      templateId,
-      dedupeKey: `membership-decision:${input.decision}:${input.dedupeContext ?? input.email.toLowerCase()}`,
-    };
-  });
+  void _input;
+  return runQueuedNotifications();
 }
 
+/**
+ * Invitation failure alerts are internal administrative notifications. The
+ * recipient list is resolved centrally from EMAIL_ADMIN_NOTIFICATION_ADDRESSES;
+ * this helper only creates the durable event and wakes the worker.
+ */
 export async function notifyInvitationDeliveryFailure(input: {
   adminEmail: string;
   recipientEmail: string;
   invitationId: string;
   errorSummary: string;
 }): Promise<NotifyResult> {
-  return notify(() => {
-    const site = getSiteOrigin();
-    const rendered = adminInvitationDeliveryFailureTemplate({
-      recipientEmail: input.recipientEmail,
-      invitationId: input.invitationId,
-      adminUrl: `${site}/admin/members`,
-      errorSummary: input.errorSummary,
-    });
-    return {
-      ...rendered,
-      to: input.adminEmail,
-      templateId: "admin-invitation-delivery-failure",
-      dedupeKey: `invitation-failure:${input.invitationId}`,
-    };
-  });
-}
-
-async function notify(buildMessage: () => MessageInput): Promise<NotifyResult> {
   try {
-    const result = await sendApplicationEmail(buildMessage());
-    if (!result.ok) {
-      return { ok: false, error: result.error, outcome: result.outcome };
+    const admin = createSupabaseAdminClient();
+    const db = asNotificationDb(admin);
+    const { error } = await db.from("email_notification_events").insert({
+      event_type: "admin.invitation_delivery_failed",
+      entity_type: "admin",
+      entity_id: null,
+      idempotency_key: `admin.invitation_delivery_failed:${input.invitationId}`,
+      payload: {
+        recipient_email: input.recipientEmail,
+        invitation_id: input.invitationId,
+        error_summary: input.errorSummary,
+      },
+      status: "queued",
+    });
+    if (error) {
+      return { ok: false, error: "The notification could not be prepared." };
     }
-    return {
-      ok: true,
-      error: null,
-      skipped: result.outcome === "disabled",
-      outcome: result.outcome,
-    };
+    return runQueuedNotifications();
   } catch {
-    // Defensive: malformed site configuration or a rendering error must not
-    // escape into an action that has already committed its database change.
     return { ok: false, error: "The notification could not be prepared." };
   }
 }

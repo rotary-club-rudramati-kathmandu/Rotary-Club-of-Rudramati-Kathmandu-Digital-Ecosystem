@@ -242,7 +242,7 @@ function FormActions({ isPending, label }: { isPending: boolean; label: string }
 function PublishHint() {
   return (
     <p className="text-[12px] leading-relaxed text-muted">
-      Saving validates the form on the server. <span className="font-semibold text-navy">Published</span> makes the record visible according to its visibility setting. <span className="font-semibold text-navy">Draft</span> keeps it private.
+                    Saving validates the form on the server. <span className="font-semibold text-navy">Published</span> makes the record visible according to its visibility setting and queues a club notification. <span className="font-semibold text-navy">Draft</span> keeps it private and never sends email. Archiving a published event queues a cancellation notice.
     </p>
   );
 }

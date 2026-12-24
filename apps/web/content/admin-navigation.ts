@@ -61,8 +61,8 @@ export const adminNavigation: AdminNavigationGroup[] = [
         available: true,
       },
       {
-        label: "Email previews",
-        href: "/admin/email-previews",
+        label: "Email notifications",
+        href: "/admin/email-notifications",
         minRole: "admin",
         permission: "content",
         available: true,

@@ -225,8 +225,8 @@ async function SuperAdminOverview() {
             <ButtonLink href="/admin/members" variant="navy">
               Open membership administration
             </ButtonLink>
-            <Link href="/admin/email-previews" className="inline-flex min-h-11 items-center rounded-[4px] border border-transparent px-1 text-[14px] font-semibold text-royal underline-offset-4 hover:underline">
-              Review email previews
+            <Link href="/admin/email-notifications" className="inline-flex min-h-11 items-center rounded-[4px] border border-transparent px-1 text-[14px] font-semibold text-royal underline-offset-4 hover:underline">
+              Open email notifications
             </Link>
           </div>
         </AdminSection>

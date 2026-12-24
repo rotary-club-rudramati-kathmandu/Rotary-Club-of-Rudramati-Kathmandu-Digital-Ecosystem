@@ -2,6 +2,7 @@
 import "server-only";
 
 import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isValidEmailAddress } from "@/lib/email/application-sender";
 import {
   isInvitationEmailDeliveryEnabled,
   sendInvitationAuthEmail,
@@ -37,6 +38,14 @@ export async function deliverInvitation(
   redirectTo: string,
   flow: "invite" | "magiclink" = "invite",
 ) {
+  if (!isValidEmailAddress(email)) {
+    return recordInvitationDeliveryFailure(
+      admin,
+      invitationId,
+      "The invitation email address is not valid. Correct the invitation before retrying.",
+    );
+  }
+
   if (!isInvitationEmailDeliveryEnabled()) {
     return recordInvitationDeliveryFailure(
       admin,

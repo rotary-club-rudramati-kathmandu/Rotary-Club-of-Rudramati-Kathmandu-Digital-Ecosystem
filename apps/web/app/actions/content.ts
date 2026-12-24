@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { resolveContentWriteMetadata } from "@/lib/content-metadata";
 import { isSafeMediaObjectPath, mediaRouteUrl } from "@/lib/media";
 import { getMembershipAccess } from "@/lib/membership";
+import { processNotificationQueue } from "@/lib/notifications/queue";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { FormActionState } from "./auth";
 
@@ -69,6 +70,16 @@ function revalidateContent(kind: "projects" | "news" | "events" | "announcements
   revalidatePath(`/admin/${kind}`);
   revalidatePath(`/${kind}`);
   revalidatePath("/");
+}
+
+async function wakeNotificationWorker() {
+  try {
+    await processNotificationQueue({ limitEvents: 5, limitDeliveries: 20 });
+  } catch {
+    // The mutation is already committed. The worker can retry the durable
+    // event safely from the queue; never turn a notification issue into a
+    // failed content save.
+  }
 }
 
 export async function saveProjectAction(
@@ -143,6 +154,7 @@ export async function saveProjectAction(
 
   revalidateContent("projects");
   if (input.id) revalidatePath(`/projects/${slug}`);
+  if (input.status === "published") await wakeNotificationWorker();
   return {
     message:
       input.status === "published" ? "Project saved and published." : "Project saved as draft.",
@@ -212,6 +224,7 @@ export async function saveNewsAction(
 
   revalidateContent("news");
   if (input.id) revalidatePath(`/news/${slug}`);
+  if (input.status === "published") await wakeNotificationWorker();
   return { message: input.status === "published" ? "Article saved and published." : "Article saved as draft." };
 }
 
@@ -268,6 +281,7 @@ export async function saveAnnouncementAction(
   if (error) return { error: contentError(error.message) };
 
   revalidateContent("announcements");
+  if (input.status === "published") await wakeNotificationWorker();
   return { message: input.status === "published" ? "Announcement saved and published." : "Announcement saved as draft." };
 }
 
@@ -342,6 +356,7 @@ export async function saveEventAction(
 
   revalidateContent("events");
   if (input.id) revalidatePath(`/events/${slug}`);
+  if (input.status === "published" || input.status === "archived") await wakeNotificationWorker();
   return { message: input.status === "published" ? "Event saved and published." : "Event saved as draft." };
 }
 
@@ -372,6 +387,7 @@ export async function deleteContentAction(
   revalidatePath("/");
   revalidatePath(publicPath);
   revalidatePath(`/admin/${kind === "news_articles" ? "news" : kind}`);
+  if (kind === "events") await wakeNotificationWorker();
 
   redirect(kind === "projects" ? "/admin/projects" : kind === "news_articles" ? "/admin/news" : kind === "events" ? "/admin/events" : "/admin/announcements");
 }

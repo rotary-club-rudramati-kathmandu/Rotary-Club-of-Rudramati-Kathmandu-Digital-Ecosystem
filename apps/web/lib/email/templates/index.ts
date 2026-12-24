@@ -18,7 +18,16 @@ export type EmailTemplateId =
   | "admin-new-membership-application"
   | "admin-new-contact-enquiry"
   | "admin-invitation-delivery-failure"
-  | "admin-membership-workflow";
+  | "admin-membership-workflow"
+  | "event-published"
+  | "event-updated"
+  | "event-cancelled"
+  | "project-published"
+  | "project-updated"
+  | "news-published"
+  | "news-updated"
+  | "announcement-published"
+  | "announcement-updated";
 
 export type TemplateMeta = {
   id: EmailTemplateId;
@@ -381,6 +390,256 @@ export function adminMembershipWorkflowTemplate(vars: { title: string; message: 
   });
 }
 
+function contentChangeTemplate(input: {
+  recipientName: string;
+  title: string;
+  eyebrow: string;
+  heading: string;
+  preheader: string;
+  intro: string;
+  statusLabel: string;
+  details: { label: string; value: string }[];
+  contentUrl: string;
+  ctaLabel: string;
+  tone: "info" | "warning" | "success";
+  footerNote: string;
+}): RenderedEmail {
+  return base({
+    subject: `${input.title} | ${emailBrand.shortName}`,
+    preheader: input.preheader,
+    eyebrow: input.eyebrow,
+    title: input.heading,
+    intro: [`Dear ${input.recipientName},`, input.intro],
+    sections: [
+      {
+        title: input.statusLabel,
+        details: [{ label: "Title", value: input.title }, ...input.details],
+        tone: input.tone,
+      },
+    ],
+    primaryCta: { label: input.ctaLabel, url: input.contentUrl },
+    footerNote: input.footerNote,
+  });
+}
+
+export function eventPublishedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  startsAt: string;
+  endsAt?: string;
+  location?: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "New club event",
+    heading: "A new event has been published",
+    preheader: `${vars.title} is now on the club calendar.`,
+    intro: "A new Rotary Club of Rudramati Kathmandu event has been published for members.",
+    statusLabel: "Event details",
+    details: [
+      { label: "Starts", value: vars.startsAt },
+      ...(vars.endsAt ? [{ label: "Ends", value: vars.endsAt }] : []),
+      ...(vars.location ? [{ label: "Location", value: vars.location }] : []),
+    ],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View event",
+    tone: "success",
+    footerNote: "This is an automated club event notification.",
+  });
+}
+
+export function eventUpdatedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  startsAt: string;
+  endsAt?: string;
+  location?: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "Event updated",
+    heading: "A published event has been updated",
+    preheader: `${vars.title} has new details.`,
+    intro: "A published club event has been updated. Review the current details before attending.",
+    statusLabel: "Updated event details",
+    details: [
+      { label: "Starts", value: vars.startsAt },
+      ...(vars.endsAt ? [{ label: "Ends", value: vars.endsAt }] : []),
+      ...(vars.location ? [{ label: "Location", value: vars.location }] : []),
+    ],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View updated event",
+    tone: "info",
+    footerNote: "This is an automated club event notification.",
+  });
+}
+
+export function eventCancelledTemplate(vars: {
+  recipientName: string;
+  title: string;
+  startsAt?: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "Event cancelled",
+    heading: "A club event has been cancelled",
+    preheader: `${vars.title} has been cancelled.`,
+    intro: "A published club event has been cancelled. Please do not attend for this event.",
+    statusLabel: "Cancelled event",
+    details: vars.startsAt ? [{ label: "Originally scheduled", value: vars.startsAt }] : [],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View club calendar",
+    tone: "warning",
+    footerNote: "This is an automated club event notification.",
+  });
+}
+
+export function projectPublishedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  summary: string;
+  location?: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "New club project",
+    heading: "A new project has been published",
+    preheader: `${vars.title} is now available.`,
+    intro: "A new Rotary Club of Rudramati Kathmandu project has been published.",
+    statusLabel: "Project details",
+    details: [
+      { label: "Summary", value: vars.summary },
+      ...(vars.location ? [{ label: "Location", value: vars.location }] : []),
+    ],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View project",
+    tone: "success",
+    footerNote: "This is an automated club project notification.",
+  });
+}
+
+export function projectUpdatedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  summary: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "Project updated",
+    heading: "A published project has been updated",
+    preheader: `${vars.title} has updated information.`,
+    intro: "A published club project has been updated.",
+    statusLabel: "Updated project",
+    details: [{ label: "Summary", value: vars.summary }],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View updated project",
+    tone: "info",
+    footerNote: "This is an automated club project notification.",
+  });
+}
+
+export function newsPublishedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  summary: string;
+  category?: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "New club news",
+    heading: "A new article has been published",
+    preheader: `${vars.title} is now available.`,
+    intro: "A new Rotary Club of Rudramati Kathmandu news article has been published.",
+    statusLabel: "Article details",
+    details: [
+      { label: "Summary", value: vars.summary },
+      ...(vars.category ? [{ label: "Category", value: vars.category }] : []),
+    ],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "Read article",
+    tone: "success",
+    footerNote: "This is an automated club news notification.",
+  });
+}
+
+export function newsUpdatedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  summary: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "News updated",
+    heading: "A published article has been updated",
+    preheader: `${vars.title} has updated information.`,
+    intro: "A published club news article has been updated.",
+    statusLabel: "Updated article",
+    details: [{ label: "Summary", value: vars.summary }],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "Read updated article",
+    tone: "info",
+    footerNote: "This is an automated club news notification.",
+  });
+}
+
+export function announcementPublishedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  body: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "New announcement",
+    heading: "A new club announcement has been published",
+    preheader: `${vars.title} is now available.`,
+    intro: "A new Rotary Club of Rudramati Kathmandu announcement has been published.",
+    statusLabel: "Announcement",
+    details: [{ label: "Message", value: vars.body }],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View announcements",
+    tone: "success",
+    footerNote: "This is an automated club announcement notification.",
+  });
+}
+
+export function announcementUpdatedTemplate(vars: {
+  recipientName: string;
+  title: string;
+  body: string;
+  contentUrl: string;
+}): RenderedEmail {
+  return contentChangeTemplate({
+    recipientName: vars.recipientName,
+    title: vars.title,
+    eyebrow: "Announcement updated",
+    heading: "A published announcement has been updated",
+    preheader: `${vars.title} has updated information.`,
+    intro: "A published club announcement has been updated.",
+    statusLabel: "Updated announcement",
+    details: [{ label: "Message", value: vars.body }],
+    contentUrl: vars.contentUrl,
+    ctaLabel: "View updated announcement",
+    tone: "info",
+    footerNote: "This is an automated club announcement notification.",
+  });
+}
+
 export const templateCatalog: TemplateMeta[] = [
   { id: "membership-invitation", name: "Membership invitation", category: "Membership", recipient: "Invited prospective member", trigger: "Admin creates or reissues invitation (Supabase invite/magic-link email)", subject: `Invitation to the ${emailBrand.clubName} member area`, preheader: "A club administrator has invited you to set up your member account.", variables: ["recipientEmail", "acceptUrl", "expiresInDays", "invitedBy"], workflowStatus: "implemented" },
   { id: "invitation-reminder", name: "Invitation reminder", category: "Membership", recipient: "Invited prospective member", trigger: "Admin manually sends reminder (future workflow)", subject: `Reminder: your ${emailBrand.clubName} member invitation`, preheader: "Your member invitation is still waiting for you.", variables: ["recipientEmail", "acceptUrl", "expiresAt"], workflowStatus: "template-ready" },
@@ -399,6 +658,15 @@ export const templateCatalog: TemplateMeta[] = [
   { id: "admin-new-contact-enquiry", name: "Admin: new contact enquiry", category: "Administration", recipient: "Club administrators", trigger: "New contact enquiry submitted", subject: "New contact enquiry", preheader: "A new public contact enquiry was received.", variables: ["name", "email", "subject", "adminUrl"], workflowStatus: "template-ready" },
   { id: "admin-invitation-delivery-failure", name: "Admin: invitation delivery failure", category: "Administration", recipient: "Club administrators", trigger: "Invitation creation or reissue delivery fails", subject: "Invitation delivery failed", preheader: "An invitation email could not be delivered.", variables: ["recipientEmail", "invitationId", "adminUrl", "errorSummary"], workflowStatus: "implemented" },
   { id: "admin-membership-workflow", name: "Admin: membership workflow notification", category: "Administration", recipient: "Club administrators", trigger: "Important membership workflow event", subject: "Club admin notification", preheader: "Administrative notification.", variables: ["title", "message", "adminUrl", "details"], workflowStatus: "template-ready" },
+  { id: "event-published", name: "Event published", category: "Public communication", recipient: "Active approved members", trigger: "Published event created or published from draft", subject: "Event published", preheader: "A new event is on the club calendar.", variables: ["title", "startsAt", "endsAt", "location", "contentUrl"], workflowStatus: "implemented" },
+  { id: "event-updated", name: "Event updated", category: "Public communication", recipient: "Active approved members", trigger: "Published event materially changed", subject: "Event updated", preheader: "A published event changed.", variables: ["title", "startsAt", "endsAt", "location", "contentUrl"], workflowStatus: "implemented" },
+  { id: "event-cancelled", name: "Event cancelled", category: "Public communication", recipient: "Active approved members", trigger: "Published event archived or deleted", subject: "Event cancelled", preheader: "A published event was cancelled.", variables: ["title", "startsAt", "contentUrl"], workflowStatus: "implemented" },
+  { id: "project-published", name: "Project published", category: "Public communication", recipient: "Active approved members", trigger: "Published project created or published from draft", subject: "Project published", preheader: "A new club project is available.", variables: ["title", "summary", "location", "contentUrl"], workflowStatus: "implemented" },
+  { id: "project-updated", name: "Project updated", category: "Public communication", recipient: "Active approved members", trigger: "Published project materially changed", subject: "Project updated", preheader: "A published project changed.", variables: ["title", "summary", "contentUrl"], workflowStatus: "implemented" },
+  { id: "news-published", name: "News published", category: "Public communication", recipient: "Active approved members", trigger: "Published news article created or published from draft", subject: "News published", preheader: "A new club article is available.", variables: ["title", "summary", "category", "contentUrl"], workflowStatus: "implemented" },
+  { id: "news-updated", name: "News updated", category: "Public communication", recipient: "Active approved members", trigger: "Published news article materially changed", subject: "News updated", preheader: "A published article changed.", variables: ["title", "summary", "contentUrl"], workflowStatus: "implemented" },
+  { id: "announcement-published", name: "Announcement published", category: "Public communication", recipient: "Active approved members", trigger: "Published announcement created or published from draft", subject: "Announcement published", preheader: "A new club announcement is available.", variables: ["title", "body", "contentUrl"], workflowStatus: "implemented" },
+  { id: "announcement-updated", name: "Announcement updated", category: "Public communication", recipient: "Active approved members", trigger: "Published announcement materially changed", subject: "Announcement updated", preheader: "A published announcement changed.", variables: ["title", "body", "contentUrl"], workflowStatus: "implemented" },
 ];
 
 export function getTemplatePreview(id: EmailTemplateId): RenderedEmail {
@@ -439,5 +707,23 @@ export function getTemplatePreview(id: EmailTemplateId): RenderedEmail {
       return adminInvitationDeliveryFailureTemplate({ recipientEmail: "member@example.org", invitationId: "invitation-id-placeholder", adminUrl: `${site}/admin/members`, errorSummary: "SMTP/provider returned a temporary delivery error." });
     case "admin-membership-workflow":
       return adminMembershipWorkflowTemplate({ title: "Membership approved", message: "A member account was approved by an administrator.", adminUrl: `${site}/admin/members`, details: [{ label: "Member", value: "Asha Shrestha" }, { label: "Status", value: "Active" }] });
+    case "event-published":
+      return eventPublishedTemplate({ recipientName: "Asha Shrestha", title: "Community health camp", startsAt: "Saturday, 10 January 2027, 9:00 AM NPT", location: "Kathmandu", contentUrl: `${site}/events/community-health-camp` });
+    case "event-updated":
+      return eventUpdatedTemplate({ recipientName: "Asha Shrestha", title: "Community health camp", startsAt: "Saturday, 10 January 2027, 10:00 AM NPT", location: "Kathmandu", contentUrl: `${site}/events/community-health-camp` });
+    case "event-cancelled":
+      return eventCancelledTemplate({ recipientName: "Asha Shrestha", title: "Community health camp", startsAt: "Saturday, 10 January 2027, 10:00 AM NPT", contentUrl: `${site}/events` });
+    case "project-published":
+      return projectPublishedTemplate({ recipientName: "Asha Shrestha", title: "Clean water initiative", summary: "A community water access project in Kathmandu.", location: "Kathmandu", contentUrl: `${site}/projects/clean-water-initiative` });
+    case "project-updated":
+      return projectUpdatedTemplate({ recipientName: "Asha Shrestha", title: "Clean water initiative", summary: "Updated project milestones and location details.", contentUrl: `${site}/projects/clean-water-initiative` });
+    case "news-published":
+      return newsPublishedTemplate({ recipientName: "Asha Shrestha", title: "Club service update", summary: "A summary of recent club service activity.", category: "Club News", contentUrl: `${site}/news/club-service-update` });
+    case "news-updated":
+      return newsUpdatedTemplate({ recipientName: "Asha Shrestha", title: "Club service update", summary: "Updated details about recent club activity.", contentUrl: `${site}/news/club-service-update` });
+    case "announcement-published":
+      return announcementPublishedTemplate({ recipientName: "Asha Shrestha", title: "Weekly meeting reminder", body: "The weekly club meeting starts at 6:30 PM.", contentUrl: `${site}/announcements` });
+    case "announcement-updated":
+      return announcementUpdatedTemplate({ recipientName: "Asha Shrestha", title: "Weekly meeting reminder", body: "The updated meeting time is 7:00 PM.", contentUrl: `${site}/announcements` });
   }
 }

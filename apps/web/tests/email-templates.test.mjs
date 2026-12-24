@@ -121,11 +121,15 @@ test("delivery logs redact message ids and dedupe keys and never log recipients"
 
 test("notification helpers never throw and use deterministic dedupe keys", () => {
   const notifications = readFromRepo("../lib/email/workflow-notifications.ts");
+  const queue = readFromRepo("../lib/notifications/queue.ts");
+  const migration = readFromRepo("../../../supabase/migrations/20261227000000_email_notification_center.sql");
   assert.match(notifications, /try \{/);
   assert.match(notifications, /catch \{/);
-  assert.match(notifications, /dedupeKey: `invitation-accepted:/);
-  assert.match(notifications, /dedupeKey: `membership-decision:/);
-  assert.match(notifications, /dedupeKey: `invitation-failure:/);
+  assert.match(notifications, /admin\.invitation_delivery_failed:/);
+  assert.match(queue, /idempotency_key: `\$\{event\.idempotency_key\}:\$\{recipient\.email\}`/);
+  assert.match(migration, /idempotency_key text not null unique/);
+  assert.match(migration, /on conflict \(idempotency_key\) do nothing/);
+  assert.match(migration, /v_event \|\| ':' \|\| NEW\.id::text/);
 });
 
 test("membership decisions are persisted before notification and failures are reported", () => {

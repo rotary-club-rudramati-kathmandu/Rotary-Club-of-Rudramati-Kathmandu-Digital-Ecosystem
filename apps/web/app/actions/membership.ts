@@ -92,6 +92,16 @@ export async function createInvitationAction(
     return { error: "Server-side invitation delivery is not configured." };
   }
 
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return {
+      error:
+        "Server-side invitation delivery is misconfigured. Ask a system administrator to check the Supabase project URL and service role key.",
+    };
+  }
+
   const siteOrigin = resolveActionSiteOrigin();
   if (!siteOrigin.ok) {
     return { error: siteOrigin.error };
@@ -122,7 +132,6 @@ export async function createInvitationAction(
     throw new Error("The database returned an invalid invitation identifier.");
   }
 
-  const admin = createSupabaseAdminClient();
   const plan = await prepareInvitationDelivery(admin, parsed.data.email);
   if (plan.flow === null) {
     await recordInvitationDeliveryFailure(admin, invitationId.data);
@@ -171,6 +180,16 @@ export async function reissueInvitationAction(
     return { error: "Server-side invitation delivery is not configured." };
   }
 
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return {
+      error:
+        "Server-side invitation delivery is misconfigured. Ask a system administrator to check the Supabase project URL and service role key.",
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data: invitationData, error: loadError } = await supabase
     .from("membership_invitations")
@@ -196,7 +215,6 @@ export async function reissueInvitationAction(
     return { error: "This invitation can no longer be reissued." };
   }
 
-  const admin = createSupabaseAdminClient();
   let deliveryAttempted = false;
   const delivery = await deliverInvitationAfterReissue<ReissuePlan>(
     async () => {
@@ -352,6 +370,8 @@ export async function decideMembershipAction(
     if (!notification.ok) {
       notificationNote =
         " The member notification could not be sent; review delivery logs.";
+    } else if (notification.skipped) {
+      notificationNote = " Email delivery is disabled; no notification was sent.";
     }
   }
 
@@ -403,6 +423,8 @@ export async function revokeMemberAction(
     if (!notification.ok) {
       notificationNote =
         " The member notification could not be sent; review delivery logs.";
+    } else if (notification.skipped) {
+      notificationNote = " Email delivery is disabled; no notification was sent.";
     }
   }
 

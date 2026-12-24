@@ -396,7 +396,9 @@ test("a database error is mapped to a safe invitation message", async () => {
   });
 
   assert.equal(state.calls.rpc.length, 1);
-  assert.deepEqual(state.calls.admin, []);
+  // The admin client is validated before the invitation RPC so a bad service-role
+  // configuration fails before any invitation row can be created.
+  assert.deepEqual(state.calls.admin, [{ kind: "admin" }]);
   assert.deepEqual(state.calls.prepare, []);
   assert.deepEqual(state.calls.deliver, []);
   assert.deepEqual(state.calls.failure, []);
