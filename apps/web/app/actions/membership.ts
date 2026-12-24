@@ -19,10 +19,7 @@ import {
   deliverInvitationAfterReissue,
   type ReissuePlan,
 } from "@/lib/invitation-reissue";
-import {
-  deliverInvitation,
-  recordInvitationDeliveryFailure,
-} from "@/lib/invitations";
+import { deliverInvitation } from "@/lib/invitations";
 import { getMembershipAccess } from "@/lib/membership";
 import { databaseErrorMessage } from "@/lib/membership-action-errors";
 import {
@@ -92,6 +89,16 @@ export async function createInvitationAction(
     return { error: "Server-side invitation delivery is not configured." };
   }
 
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return {
+      error:
+        "Server-side invitation delivery is misconfigured. Ask a system administrator to check the Supabase project URL and service role key.",
+    };
+  }
+
   const siteOrigin = resolveActionSiteOrigin();
   if (!siteOrigin.ok) {
     return { error: siteOrigin.error };
@@ -102,6 +109,14 @@ export async function createInvitationAction(
     siteOrigin.origin,
     invitationToken.token,
   );
+
+  // Check service-role authentication and the existing Auth account before
+  // inserting an invitation. A rejected service-role key must not leave a
+  // pending invitation that blocks every future invitation for this email.
+  const plan = await prepareInvitationDelivery(admin, parsed.data.email);
+  if (plan.flow === null) {
+    return { error: plan.error };
+  }
 
   const supabase = await createSupabaseServerClient();
   const expiresAt = new Date(
@@ -120,17 +135,6 @@ export async function createInvitationAction(
   const invitationId = uuidSchema.safeParse(data);
   if (!invitationId.success) {
     throw new Error("The database returned an invalid invitation identifier.");
-  }
-
-  const admin = createSupabaseAdminClient();
-  const plan = await prepareInvitationDelivery(admin, parsed.data.email);
-  if (plan.flow === null) {
-    await recordInvitationDeliveryFailure(admin, invitationId.data);
-    await alertAdminsInvitationFailure({
-      recipientEmail: parsed.data.email,
-      invitationId: invitationId.data,
-    });
-    return { error: plan.error };
   }
 
   const delivery = await deliverInvitation(
@@ -196,7 +200,16 @@ export async function reissueInvitationAction(
     return { error: "This invitation can no longer be reissued." };
   }
 
-  const admin = createSupabaseAdminClient();
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return {
+      error:
+        "Server-side invitation delivery is misconfigured. Ask a system administrator to check the Supabase project URL and service role key.",
+    };
+  }
+
   let deliveryAttempted = false;
   const delivery = await deliverInvitationAfterReissue<ReissuePlan>(
     async () => {

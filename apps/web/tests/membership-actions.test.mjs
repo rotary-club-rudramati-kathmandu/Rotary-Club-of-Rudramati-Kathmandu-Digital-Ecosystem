@@ -107,6 +107,7 @@ function resetState() {
   state.delivery = { error: null };
   state.notificationResult = { ok: true };
   state.adminRecipients = [];
+  state.adminThrows = false;
   state.calls = {
     rpc: [],
     loads: [],
@@ -194,6 +195,9 @@ mock.module(web("lib/supabase/server.ts"), {
 mock.module(web("lib/supabase/admin.ts"), {
   namedExports: {
     createSupabaseAdminClient: () => {
+      if (state.adminThrows) {
+        throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required for administrative operations.");
+      }
       const admin = { kind: "admin" };
       state.calls.admin.push(admin);
       return admin;
@@ -297,8 +301,217 @@ async function withProductionSite(siteUrl, callback) {
   }
 }
 
+test("createInvitationAction creates the invitation, sends to the normalized recipient and revalidates", async () => {
+  resetState();
+  state.rpc.create_membership_invitation = { data: INVITATION_ID, error: null };
+  const before = Date.now();
+
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const result = await actions.createInvitationAction(
+      {},
+      form({ email: "  New.Member@Example.INVALID  " }),
+    );
+    assert.deepEqual(result, { message: "Invitation email sent." });
+  });
+
+  assert.equal(state.calls.rpc.length, 1);
+  const [rpc] = state.calls.rpc;
+  assert.equal(rpc.name, "create_membership_invitation");
+  assert.equal(rpc.params.p_email, "new.member@example.invalid");
+  assert.equal(rpc.params.p_token_hash, TOKEN_HASH);
+  assert.ok(
+    Date.parse(rpc.params.p_expires_at) >= before + 7 * 24 * 60 * 60 * 1000,
+  );
+  assert.deepEqual(state.calls.redirectUrl, [
+    { origin: VALID_ORIGIN, token: TOKEN },
+  ]);
+  assert.deepEqual(state.calls.prepare, [
+    { admin: { kind: "admin" }, email: "new.member@example.invalid" },
+  ]);
+  assert.deepEqual(state.calls.deliver, [
+    {
+      admin: { kind: "admin" },
+      id: INVITATION_ID,
+      email: "new.member@example.invalid",
+      redirectTo: `${VALID_ORIGIN}/auth/callback?invitation=${TOKEN}`,
+      flow: "invite",
+    },
+  ]);
+  assert.deepEqual(state.calls.revalidate, ["/admin/members"]);
+});
+
+test("createInvitationAction rejects invalid recipients and duplicates before delivery", async () => {
+  resetState();
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const invalid = await actions.createInvitationAction(
+      {},
+      form({ email: "not-an-email" }),
+    );
+    assert.deepEqual(invalid, { error: "Enter a valid email address." });
+  });
+  assert.deepEqual(state.calls.rpc, []);
+  assert.deepEqual(state.calls.prepare, []);
+  assert.deepEqual(state.calls.deliver, []);
+
+  resetState();
+  state.rpc.create_membership_invitation = {
+    data: null,
+    error: { message: "invitation_already_pending" },
+  };
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const duplicate = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(duplicate, {
+      error:
+        "This email address already has a pending invitation. Reissue the existing invitation instead.",
+    });
+  });
+  assert.equal(state.calls.rpc.length, 1);
+  assert.equal(state.calls.prepare.length, 1);
+  assert.deepEqual(state.calls.deliver, []);
+  assert.deepEqual(state.calls.failure, []);
+  assert.deepEqual(state.calls.adminAlerts, []);
+});
+
+test("createInvitationAction blocks invitation creation on preflight failure and records delivery failures", async () => {
+  resetState();
+  state.prepare = {
+    flow: null,
+    error:
+      "An unconfirmed account already exists for this email. It has not been deleted. Review or recover that account before sending another invitation.",
+  };
+  state.adminRecipients = ["admin@example.invalid"];
+
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const result = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(result, { error: state.prepare.error });
+  });
+
+  assert.deepEqual(state.calls.rpc, []);
+  assert.deepEqual(state.calls.failure, []);
+  assert.deepEqual(state.calls.adminAlerts, []);
+  assert.deepEqual(state.calls.deliver, []);
+  assert.deepEqual(state.calls.revalidate, []);
+
+  resetState();
+  state.rpc.create_membership_invitation = { data: INVITATION_ID, error: null };
+  state.delivery = {
+    error:
+      "Invitation email delivery is not enabled for this environment. The invitation is saved and can be reissued after delivery is enabled.",
+  };
+  state.adminRecipients = ["admin@example.invalid"];
+
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const result = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(result, { error: state.delivery.error });
+  });
+
+  assert.equal(state.calls.adminAlerts.length, 1);
+  assert.deepEqual(state.calls.revalidate, []);
+});
+
+test("createInvitationAction checks server configuration before creating an invitation", async () => {
+  resetState();
+  const saved = saveEnv();
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.NEXT_PHASE;
+    process.env.NEXT_PUBLIC_SITE_URL = VALID_ORIGIN;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    const missingKey = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(missingKey, {
+      error: "Server-side invitation delivery is not configured.",
+    });
+    assert.deepEqual(state.calls.rpc, []);
+
+    process.env.SUPABASE_SERVICE_ROLE_KEY =
+      "test-only-service-role-placeholder";
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+
+    const badOrigin = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(badOrigin, {
+      error:
+        "The public site URL is not configured correctly. Contact the system administrator.",
+    });
+    assert.deepEqual(state.calls.rpc, []);
+  } finally {
+    restoreEnv(saved);
+  }
+});
+
+test("createInvitationAction reports service-role authentication failure without creating an invitation", async () => {
+  resetState();
+  state.prepare = {
+    flow: null,
+    error:
+      "The invitation service could not authenticate with the database. Contact the system administrator to check the server Supabase service-role configuration. No invitation email was sent.",
+  };
+
+  await withProductionSite(VALID_ORIGIN, async () => {
+    const result = await actions.createInvitationAction(
+      {},
+      form({ email: "new.member@example.invalid" }),
+    );
+    assert.deepEqual(result, { error: state.prepare.error });
+    assert.match(result.error, /system administrator/i);
+    assert.match(result.error, /service-role/i);
+    assert.doesNotMatch(result.error, /TOKEN|SECRET|KEY=/i);
+  });
+
+  assert.deepEqual(state.calls.rpc, []);
+  assert.deepEqual(state.calls.failure, []);
+  assert.deepEqual(state.calls.deliver, []);
+  assert.deepEqual(state.calls.adminAlerts, []);
+  assert.deepEqual(state.calls.revalidate, []);
+});
+
+test("invitation actions report admin client misconfiguration without creating or rotating an invitation", async () => {
+  const expected = {
+    error:
+      "Server-side invitation delivery is misconfigured. Ask a system administrator to check the Supabase project URL and service role key.",
+  };
+
+  resetState();
+  state.adminThrows = true;
+  await withProductionSite(VALID_ORIGIN, async () => {
+    assert.deepEqual(
+      await actions.createInvitationAction(
+        {},
+        form({ email: "new.member@example.invalid" }),
+      ),
+      expected,
+    );
+    assert.deepEqual(
+      await actions.reissueInvitationAction({}, form({ invitationId: INVITATION_ID })),
+      expected,
+    );
+  });
+
+  assert.deepEqual(state.calls.rpc, []);
+  assert.deepEqual(state.calls.prepare, []);
+  assert.deepEqual(state.calls.deliver, []);
+  assert.deepEqual(state.calls.failure, []);
+  assert.deepEqual(state.calls.revalidate, []);
+});
+
 test("membership decision actions reject callers without an active administrator profile", async () => {
   const cases = [
+    ["createInvitationAction", { email: "new.member@example.invalid" }],
     ["decideMembershipAction", { memberId: MEMBER_ID, decision: "approved" }],
     ["revokeMemberAction", { memberId: MEMBER_ID }],
     ["revokeInvitationAction", { invitationId: INVITATION_ID }],

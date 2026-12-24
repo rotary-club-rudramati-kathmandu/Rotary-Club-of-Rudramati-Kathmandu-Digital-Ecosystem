@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { prepareInvitationDelivery } from "../lib/invitation-email.ts";
+import {
+  isServiceRoleAuthFailure,
+  prepareInvitationDelivery,
+  SERVICE_ROLE_AUTH_FAILURE_MESSAGE,
+} from "../lib/invitation-email.ts";
 import { getAuthCallbackFailureMessage } from "../lib/auth-callback.ts";
 import {
   INVITATION_COOKIE_MAX_AGE_SECONDS,
@@ -85,6 +89,23 @@ test("an account lookup failure is reported", async () => {
 
   assert.equal(plan.flow, null);
   assert.match(plan.error, /could not be checked/);
+});
+
+test("a service-role JWT authentication failure is reported without key material", async () => {
+  for (const error of [
+    { code: "PGRST301", message: "Invalid JWT" },
+    { status: 401, message: "Unauthorized" },
+  ]) {
+    assert.equal(isServiceRoleAuthFailure(error), true);
+    const plan = await prepareInvitationDelivery(
+      createAdmin({ rpcError: error }),
+      email,
+    );
+    assert.deepEqual(plan, { flow: null, error: SERVICE_ROLE_AUTH_FAILURE_MESSAGE });
+  }
+
+  assert.equal(isServiceRoleAuthFailure({ message: "rpc failed" }), false);
+  assert.equal(isServiceRoleAuthFailure(null), false);
 });
 
 test("an invalid user identifier is reported", async () => {

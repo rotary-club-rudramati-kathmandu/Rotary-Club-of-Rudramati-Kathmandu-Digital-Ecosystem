@@ -35,6 +35,33 @@ function parseUserId(value: unknown) {
   return { valid: true as const, id: value };
 }
 
+/**
+ * PostgREST rejects a service-role key that belongs to another Supabase project
+ * (or an expired/invalid JWT) with HTTP 401 before the RPC is ever executed.
+ * Detect the authentication failure without logging or exposing key material.
+ */
+export function isServiceRoleAuthFailure(error: unknown) {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const candidate = error as {
+    status?: unknown;
+    code?: unknown;
+    message?: unknown;
+  };
+
+  return (
+    candidate.status === 401 ||
+    candidate.code === "PGRST301" ||
+    (typeof candidate.message === "string" &&
+      /invalid jwt|jwt expired|jwt signature/i.test(candidate.message))
+  );
+}
+
+export const SERVICE_ROLE_AUTH_FAILURE_MESSAGE =
+  "The invitation service could not authenticate with the database. Contact the system administrator to check the server Supabase service-role configuration. No invitation email was sent.";
+
 export type InvitationAdministrativeClient = {
   rpc(
     name: "find_auth_user_id",
@@ -70,8 +97,9 @@ export async function prepareInvitationDelivery(
   if (error) {
     return {
       flow: null,
-      error:
-        "The existing invitation account could not be checked. Contact the system administrator.",
+      error: isServiceRoleAuthFailure(error)
+        ? SERVICE_ROLE_AUTH_FAILURE_MESSAGE
+        : "The existing invitation account could not be checked. Contact the system administrator.",
     };
   }
 
