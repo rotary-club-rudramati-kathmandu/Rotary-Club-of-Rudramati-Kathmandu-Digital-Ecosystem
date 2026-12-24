@@ -60,7 +60,7 @@ Values are not recorded here.
 ## Database and migration status
 
 - Migration file created and statically tested only.
-- Not applied to production (`bgmengdcyvgpryofxdx`) or staging (`zqkylgkibwqgnjyxostm`).
+- Not applied to production (`bgmekngdcyvgpryofxdx`) or staging (`zqkylgkibwqgnjyxostm`).
 - Local Docker/Supabase database was not available for execution tests; no claim was made that the migration ran against Postgres.
 
 ## Verification summary
@@ -86,4 +86,6 @@ Values are not recorded here.
 
 - Branch: `feat/centralized-email-notifications`
 - Base: `609cea767dc3b03b02d163e4a5e3d5b184a7daeb7b7828a434d79faa8320d68f`
-- Feature commit SHA: updated after commit and push; see `EMAIL_NOTIFICATION_PREVIEW_VERIFICATION.md` for the exact pushed commit and Preview details.
+- Feature commit SHA: `7c9c7dd4c065a27ef35b771fc3f16d5539306f32659460cc127204b6efcdf19a`
+- Push: succeeded to `origin/feat/centralized-email-notifications`.
+- Vercel Preview: `https://rotary-club-of-rudramati-kathmandu-digital-git-1b4d7e-aura-ff3b.vercel.app`; Vercel commit status `success` (`Deployment has completed`); preview is Vercel SSO protected, so browser/log verification is blocked without authorized access. See `EMAIL_NOTIFICATION_PREVIEW_VERIFICATION.md`.

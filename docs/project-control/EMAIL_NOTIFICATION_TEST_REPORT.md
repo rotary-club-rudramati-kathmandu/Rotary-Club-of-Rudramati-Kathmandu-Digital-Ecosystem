@@ -65,6 +65,13 @@ Build output included these new routes:
 - `tests/auth-actions.test.mjs`: the database-error test now expects admin-client validation before the invitation RPC, which is the intentional security change that blocks invitation creation with invalid service-role configuration. Safe error/no-leak assertions remain.
 - `tests/email-templates.test.mjs`: dedupe assertions were updated to the shared queue/database idempotency contract while retaining no-throw and deterministic-key checks; all previous preview/Auth-template security assertions remain.
 
+## Local production server smoke test
+
+- `next start` served `/` with HTTP 200.
+- Unauthenticated `/admin/email-notifications` produced an RSC redirect to `/login` through the access check (dummy local env; metadata site URL was not set locally).
+- Cron route returned 401 with no/wrong bearer and 503 with the correct dummy bearer when real notification storage/migration was unavailable.
+- `GET /api/webhooks/resend` returned 405 (POST-only).
+
 ## Not executed / limits
 
 - No hosted Supabase migration was executed; SQL was validated statically and by unit tests only. Docker/local Supabase execution was unavailable.
