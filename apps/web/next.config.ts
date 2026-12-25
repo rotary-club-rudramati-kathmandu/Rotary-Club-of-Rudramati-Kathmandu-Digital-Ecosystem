@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    serverActions: {
+      // Admin media uploads allow up to 5 MB (MAX_UPLOAD_BYTES in
+      // apps/web/app/actions/content.ts); Next.js defaults to 1 MB and rejects
+      // larger multipart Server Action bodies before the action can run.
+      bodySizeLimit: "6mb",
+    },
     // Restoring a partially prerendered page inflates the resume data cache
     // with `maxOutputLength = 5 * maxPostponedStateSize` (500 MB by default).
     // This was originally added as a workaround for a workerd/OpenNext runtime

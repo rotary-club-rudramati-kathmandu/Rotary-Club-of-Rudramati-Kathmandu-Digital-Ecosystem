@@ -955,3 +955,51 @@ test("updateProfileAction requires an active membership and updates only the cal
   });
   assert.deepEqual(state.calls.revalidate, []);
 });
+
+test("membership decisions and revocations disclose when email delivery is disabled", async () => {
+  const disabledNote = " Email delivery is disabled; no notification was sent.";
+
+  resetState();
+  state.notificationResult = { ok: true, skipped: true, outcome: "disabled" };
+  const approved = await actions.decideMembershipAction(
+    {},
+    form({ memberId: MEMBER_ID, decision: "approved" }),
+  );
+  assert.deepEqual(approved, {
+    message: `Membership approved.${disabledNote}`,
+  });
+  assert.deepEqual(state.calls.revalidate, ["/admin/members"]);
+
+  resetState();
+  state.notificationResult = { ok: true, skipped: true, outcome: "disabled" };
+  const revoked = await actions.revokeMemberAction(
+    {},
+    form({ memberId: MEMBER_ID }),
+  );
+  assert.deepEqual(revoked, {
+    message: `Membership access revoked.${disabledNote}`,
+  });
+  assert.deepEqual(state.calls.revalidate, ["/admin/members"]);
+
+  // Negative cases: sent notifications and skipped: false must not add the note.
+  for (const result of [
+    { ok: true, skipped: false, outcome: "sent" },
+    { ok: true, outcome: "sent" },
+  ]) {
+    resetState();
+    state.notificationResult = result;
+    const sent = await actions.decideMembershipAction(
+      {},
+      form({ memberId: MEMBER_ID, decision: "rejected" }),
+    );
+    assert.deepEqual(sent, { message: "Membership declined." });
+
+    resetState();
+    state.notificationResult = result;
+    const sentRevoke = await actions.revokeMemberAction(
+      {},
+      form({ memberId: MEMBER_ID }),
+    );
+    assert.deepEqual(sentRevoke, { message: "Membership access revoked." });
+  }
+});

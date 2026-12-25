@@ -47,6 +47,8 @@ function isActiveAdministrator(
 
 const invitationFailureSummary =
   "The invitation email could not be delivered or confirmed. Review the invitation and provider delivery logs before retrying.";
+const deliveryDisabledNote =
+  " Email delivery is disabled; no notification was sent.";
 
 /**
  * Alert configured administrators when an invitation email cannot be sent.
@@ -365,6 +367,8 @@ export async function decideMembershipAction(
     if (!notification.ok) {
       notificationNote =
         " The member notification could not be sent; review delivery logs.";
+    } else if (notification.skipped) {
+      notificationNote = deliveryDisabledNote;
     }
   }
 
@@ -416,6 +420,8 @@ export async function revokeMemberAction(
     if (!notification.ok) {
       notificationNote =
         " The member notification could not be sent; review delivery logs.";
+    } else if (notification.skipped) {
+      notificationNote = deliveryDisabledNote;
     }
   }
 

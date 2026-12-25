@@ -4,6 +4,16 @@ import { mediaRouteUrl } from "@/lib/media";
 import { getMembershipAccess } from "@/lib/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+const PRIVATE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+};
+
+function privateJson(body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers: PRIVATE_HEADERS });
+}
+
 export async function GET() {
   await connection();
   const access = await getMembershipAccess();
@@ -11,7 +21,7 @@ export async function GET() {
     access.kind !== "active" ||
     (access.profile.role !== "admin" && access.profile.role !== "super_admin")
   ) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+    return privateJson({ error: "not_authorized" }, 403);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -22,7 +32,7 @@ export async function GET() {
     .limit(100);
 
   if (error) {
-    return NextResponse.json({ error: "load_failed" }, { status: 500 });
+    return privateJson({ error: "load_failed" }, 500);
   }
 
   const assets = (data ?? []).map((asset) => ({
@@ -30,5 +40,5 @@ export async function GET() {
     mediaUrl: mediaRouteUrl(asset.path) ?? "",
   }));
 
-  return NextResponse.json({ assets });
+  return privateJson({ assets });
 }
