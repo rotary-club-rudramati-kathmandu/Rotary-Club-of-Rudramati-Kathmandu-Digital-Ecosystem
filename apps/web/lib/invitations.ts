@@ -2,8 +2,11 @@
 import "server-only";
 
 import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isValidEmailAddress } from "@/lib/email/application-sender";
 import {
   isInvitationEmailDeliveryEnabled,
+  isServiceRoleAuthFailure,
+  SERVICE_ROLE_AUTH_FAILURE_MESSAGE,
   sendInvitationAuthEmail,
 } from "@/lib/invitation-email";
 import { createSupabaseEmailAuthClient } from "@/lib/supabase/email-auth";
@@ -22,8 +25,9 @@ export async function recordInvitationDeliveryFailure(
 
   if (error) {
     return {
-      error:
-        "Invitation delivery failed and its status could not be updated. Review the invitation in Supabase before retrying.",
+      error: isServiceRoleAuthFailure(error)
+        ? SERVICE_ROLE_AUTH_FAILURE_MESSAGE
+        : "Invitation delivery failed and its status could not be updated. Review the invitation in Supabase before retrying.",
     };
   }
 
@@ -37,6 +41,14 @@ export async function deliverInvitation(
   redirectTo: string,
   flow: "invite" | "magiclink" = "invite",
 ) {
+  if (!isValidEmailAddress(email)) {
+    return recordInvitationDeliveryFailure(
+      admin,
+      invitationId,
+      "The invitation email address is not valid. Correct the invitation before retrying.",
+    );
+  }
+
   if (!isInvitationEmailDeliveryEnabled()) {
     return recordInvitationDeliveryFailure(
       admin,

@@ -28,8 +28,9 @@ async function Content() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("media_assets")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select("id,title,alt_text,bucket,path,mime_type,size_bytes,created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
   const assets = (data ?? []) as MediaAssetRecord[];
 
   const withUrls = assets.map((asset) => ({

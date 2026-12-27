@@ -212,22 +212,23 @@ export function AdminSidebar({ role }: { role: AdminRole }) {
         </div>
       </div>
 
-      <div
-        ref={panelRef}
-        id={panelId}
-        hidden={!open}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Administration menu"
-        className="lg:hidden"
-      >
-        <div className="border-b border-white/10 bg-navy px-4 pb-6">
-          <NavigationGroups
-            role={role}
-            onNavigate={() => setOpen(false)}
-          />
+      {open ? (
+        <div
+          ref={panelRef}
+          id={panelId}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Administration menu"
+          className="lg:hidden"
+        >
+          <div className="border-b border-white/10 bg-navy px-4 pb-6">
+            <NavigationGroups
+              role={role}
+              onNavigate={() => setOpen(false)}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <aside className="hidden w-[280px] shrink-0 border-r border-white/10 bg-navy lg:flex lg:flex-col">
         <SidebarBrand role={role} />
