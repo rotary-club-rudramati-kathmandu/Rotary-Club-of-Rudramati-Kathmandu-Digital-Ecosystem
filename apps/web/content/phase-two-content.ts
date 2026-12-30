@@ -51,15 +51,16 @@ export const areasOfFocus = research.areasOfFocus;
 
 export const impact = {
   eyebrow: "Service in Action",
-  title: "Building stronger learning communities",
+  title: "Service Above Self",
   paragraphs: [
+    "Working together to create meaningful change and stronger communities.",
     projectBySlug("library-training").summary,
     "The club's report names an international Rotary partner and local supporters. See the full source record for the details.",
   ],
   link: { label: "Read the project report", href: "/projects/library-training" },
   image: {
-    src: projectBySlug("library-training").image!,
-    alt: projectBySlug("library-training").imageAlt!,
+    src: "/images/community/service-above-self.webp",
+    alt: "An elderly woman carrying supplies alongside a Rotary-branded bucket.",
   },
 } as const;
 
@@ -79,6 +80,15 @@ export const projects = {
       imageAlt: project.imageAlt!,
       date: project.date,
     })),
+  story: {
+    eyebrow: "Community Service",
+    title: "Making a Difference Through Service",
+    link: { label: "Explore our projects", href: "/projects" },
+    image: {
+      src: "/images/community/relief-supplies-bridge.webp",
+      alt: "A person carrying relief supplies across a suspension bridge.",
+    },
+  },
 } as const;
 
 export const events = {
