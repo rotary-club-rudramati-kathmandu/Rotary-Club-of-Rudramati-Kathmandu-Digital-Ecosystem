@@ -6,13 +6,13 @@ export function Impact() {
   return (
     <section className="bg-navy py-14 text-white lg:py-20">
       <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-[60px]">
-        <figure>
-          <div className="relative aspect-[600/370] overflow-hidden rounded-card bg-navy-soft">
+        <figure className="mx-auto w-full max-w-[460px] lg:mx-0">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-card bg-navy-soft">
             <Image
               src={impact.image.src}
               alt={impact.image.alt}
               fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              sizes="(max-width: 640px) calc(100vw - 48px), 460px"
               className="size-full object-cover"
             />
           </div>
