@@ -18,15 +18,60 @@ import {
   expiredInvitationCookieOptions,
 } from "@/lib/invitation-cookie";
 import { getMembershipAccess } from "@/lib/membership";
+import { PASSWORD_MESSAGES } from "@/lib/password-validation";
 import { notifyInvitationAccepted } from "@/lib/email/workflow-notifications";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type FormActionState = {
   error?: string;
   message?: string;
+  fieldErrors?: {
+    displayName?: string;
+    password?: string;
+    confirmPassword?: string;
+  };
 };
 
 const emptyState: FormActionState = {};
+
+function invitationFieldErrors(
+  issues: ReadonlyArray<{ code: string; path: readonly PropertyKey[]; message: string }>,
+): NonNullable<FormActionState["fieldErrors"]> {
+  const fieldErrors: NonNullable<FormActionState["fieldErrors"]> = {};
+
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (
+      field !== "displayName" &&
+      field !== "password" &&
+      field !== "confirmPassword"
+    ) {
+      continue;
+    }
+    if (fieldErrors[field]) {
+      continue;
+    }
+
+    if (field === "displayName") {
+      fieldErrors.displayName = "Enter your name.";
+    } else if (issue.code === "invalid_type") {
+      fieldErrors[field] =
+        field === "confirmPassword"
+          ? PASSWORD_MESSAGES.confirmRequired
+          : PASSWORD_MESSAGES.required;
+    } else if (issue.code === "too_small") {
+      fieldErrors[field] = PASSWORD_MESSAGES.tooShort;
+    } else if (issue.code === "too_big") {
+      fieldErrors[field] = PASSWORD_MESSAGES.tooLong;
+    } else if (field === "confirmPassword" && issue.code === "custom") {
+      fieldErrors.confirmPassword = PASSWORD_MESSAGES.mismatch;
+    } else {
+      fieldErrors[field] = issue.message;
+    }
+  }
+
+  return fieldErrors;
+}
 
 export async function loginAction(
   _previousState: FormActionState,
@@ -126,9 +171,7 @@ export async function acceptInvitationAction(
 
   if (!parsed.success) {
     return {
-      error:
-        parsed.error.issues[0]?.message ??
-        "Check the name and password fields and try again.",
+      fieldErrors: invitationFieldErrors(parsed.error.issues),
     };
   }
 
@@ -166,8 +209,12 @@ export async function acceptInvitationAction(
   });
   if (passwordError) {
     return {
-      error:
-        "Your password could not be saved. Check the password requirements and try again.",
+      fieldErrors: {
+        password:
+          passwordError.code === "weak_password"
+            ? "That password was rejected. Choose a different password that meets the requirements."
+            : "We couldn't save your password. Please try again.",
+      },
     };
   }
 
