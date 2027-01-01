@@ -237,6 +237,7 @@ async function SuperAdminOverview() {
         >
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             <QuickAction href="/admin/members" label="Manage members" description="Review registrations, approvals and invitations." />
+            <QuickAction href="/admin/email-contacts" label="Manage email contacts" description="Add or remove admin-managed email addresses." />
             <QuickAction href="/admin/projects" label="Manage projects" description="Create, edit and publish service projects." />
             <QuickAction href="/admin/news" label="Manage news" description="Publish updates for website and app." />
             <QuickAction href="/admin/events" label="Manage events" description="Maintain meetings and club activities." />

@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"email_contacts": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string,"email_normalized": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email": string,"email_normalized"?: never,"id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string,"email_normalized"?: never,"id"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"events": {
                   Row: {
                     "created_at": string,"created_by": string | null,"description": string,"ends_at": string | null,"id": string,"location": string | null,"published_at": string | null,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["content_status"],"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["content_visibility"]
