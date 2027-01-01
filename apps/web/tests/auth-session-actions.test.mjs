@@ -294,7 +294,12 @@ test("acceptInvitationAction validates fields before reading cookies or auth", a
     {},
     invitationForm({ confirmPassword: "different password value" }),
   );
-  assert.deepEqual(result, { error: "Passwords do not match." });
+  assert.deepEqual(result, {
+    fieldErrors: {
+      confirmPassword:
+        "Passwords do not match. Please enter the same password in both fields.",
+    },
+  });
   assert.deepEqual(state.calls.cookieReads, []);
   assert.equal(state.calls.getUser, 0);
 
@@ -380,8 +385,9 @@ test("acceptInvitationAction stops safely when password or membership acceptance
     invitationForm(),
   );
   assert.deepEqual(passwordFailure, {
-    error:
-      "Your password could not be saved. Check the password requirements and try again.",
+    fieldErrors: {
+      password: "We couldn't save your password. Please try again.",
+    },
   });
   assert.equal(state.calls.rpc.length, 1);
   assert.equal(state.calls.rpc[0].name, "validate_membership_invitation");

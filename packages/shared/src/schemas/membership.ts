@@ -21,11 +21,22 @@ export const invitationSchema = z.object({
   email: emailSchema,
 });
 
+// Mirrors supabase/config.jsonc `auth.minimum_password_length` (12) and the
+// existing 128-character schema limit. Keep both in sync with Auth config.
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 128;
+
 export const acceptInvitationSchema = z
   .object({
     displayName: z.string().trim().min(1).max(120),
-    password: z.string().min(12).max(128),
-    confirmPassword: z.string().min(12).max(128),
+    password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH)
+      .max(MAX_PASSWORD_LENGTH),
+    confirmPassword: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH)
+      .max(MAX_PASSWORD_LENGTH),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],
@@ -34,8 +45,14 @@ export const acceptInvitationSchema = z
 
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(12).max(128),
-    confirmPassword: z.string().min(12).max(128),
+    password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH)
+      .max(MAX_PASSWORD_LENGTH),
+    confirmPassword: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH)
+      .max(MAX_PASSWORD_LENGTH),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],
