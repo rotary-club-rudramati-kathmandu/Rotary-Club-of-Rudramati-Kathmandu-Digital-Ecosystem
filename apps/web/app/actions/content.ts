@@ -49,6 +49,36 @@ async function adminContext() {
   return { access, supabase };
 }
 
+async function contentContext(clubId: string | null) {
+  const access = await getMembershipAccess();
+  if (access.kind !== "active") {
+    return { error: "Administrator access is required." as const };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const isMainAdmin =
+    access.profile.role === "admin" || access.profile.role === "super_admin";
+
+  if (clubId) {
+    if (!isMainAdmin) {
+      const { data: membership, error } = await supabase
+        .from("club_memberships")
+        .select("role,status")
+        .eq("club_id", clubId)
+        .eq("user_id", access.user.id)
+        .eq("status", "active")
+        .maybeSingle();
+      if (error || membership?.role !== "admin") {
+        return { error: "Administrator access is required." as const };
+      }
+    }
+  } else if (!isMainAdmin) {
+    return { error: "Administrator access is required." as const };
+  }
+
+  return { access, supabase };
+}
+
 function contentError(message: string) {
   if (
     message.includes("duplicate key") ||
@@ -75,7 +105,9 @@ export async function saveProjectAction(
   _previousState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const context = await adminContext();
+  const clubId = String(formData.get("clubId") ?? "").trim() || null;
+  const clubSlug = String(formData.get("clubSlug") ?? "").trim() || null;
+  const context = await contentContext(clubId);
   if ("error" in context) return { error: context.error };
 
   const parsed = projectFormSchema.safeParse({
@@ -103,11 +135,14 @@ export async function saveProjectAction(
   const existing = input.id
     ? await context.supabase
         .from("projects")
-        .select("id, published_at, created_by")
+        .select("id, published_at, created_by, club_id")
         .eq("id", input.id)
         .maybeSingle()
     : null;
   if (input.id && (existing?.error || !existing?.data)) {
+    return { error: "The project could not be found." };
+  }
+  if (input.id && (existing?.data as { club_id: string | null } | null)?.club_id !== clubId) {
     return { error: "The project could not be found." };
   }
   const metadata = resolveContentWriteMetadata({
@@ -129,6 +164,7 @@ export async function saveProjectAction(
     status: input.status,
     visibility: input.visibility,
     featured: input.featured,
+    club_id: clubId,
     ...metadata,
   };
 
@@ -143,6 +179,10 @@ export async function saveProjectAction(
 
   revalidateContent("projects");
   if (input.id) revalidatePath(`/projects/${slug}`);
+  if (clubSlug) {
+    revalidatePath(`/clubs/${clubSlug}`);
+    revalidatePath(`/clubs/${clubSlug}/projects`);
+  }
   return {
     message:
       input.status === "published" ? "Project saved and published." : "Project saved as draft.",
@@ -153,7 +193,9 @@ export async function saveNewsAction(
   _previousState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const context = await adminContext();
+  const clubId = String(formData.get("clubId") ?? "").trim() || null;
+  const clubSlug = String(formData.get("clubSlug") ?? "").trim() || null;
+  const context = await contentContext(clubId);
   if ("error" in context) return { error: context.error };
 
   const parsed = newsFormSchema.safeParse({
@@ -178,11 +220,14 @@ export async function saveNewsAction(
   const existing = input.id
     ? await context.supabase
         .from("news_articles")
-        .select("id, published_at, author_id")
+        .select("id, published_at, author_id, club_id")
         .eq("id", input.id)
         .maybeSingle()
     : null;
   if (input.id && (existing?.error || !existing?.data)) {
+    return { error: "The article could not be found." };
+  }
+  if (input.id && (existing?.data as { club_id: string | null } | null)?.club_id !== clubId) {
     return { error: "The article could not be found." };
   }
   const metadata = resolveContentWriteMetadata({
@@ -201,6 +246,7 @@ export async function saveNewsAction(
     cover_image_url: input.imageUrl,
     status: input.status,
     visibility: input.visibility,
+    club_id: clubId,
     ...metadata,
   };
 
@@ -212,6 +258,10 @@ export async function saveNewsAction(
 
   revalidateContent("news");
   if (input.id) revalidatePath(`/news/${slug}`);
+  if (clubSlug) {
+    revalidatePath(`/clubs/${clubSlug}`);
+    revalidatePath(`/clubs/${clubSlug}/news`);
+  }
   return { message: input.status === "published" ? "Article saved and published." : "Article saved as draft." };
 }
 
@@ -219,7 +269,9 @@ export async function saveAnnouncementAction(
   _previousState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const context = await adminContext();
+  const clubId = String(formData.get("clubId") ?? "").trim() || null;
+  const clubSlug = String(formData.get("clubSlug") ?? "").trim() || null;
+  const context = await contentContext(clubId);
   if ("error" in context) return { error: context.error };
 
   const parsed = announcementFormSchema.safeParse({
@@ -238,11 +290,14 @@ export async function saveAnnouncementAction(
   const existing = input.id
     ? await context.supabase
         .from("announcements")
-        .select("id, published_at, created_by")
+        .select("id, published_at, created_by, club_id")
         .eq("id", input.id)
         .maybeSingle()
     : null;
   if (input.id && (existing?.error || !existing?.data)) {
+    return { error: "The announcement could not be found." };
+  }
+  if (input.id && (existing?.data as { club_id: string | null } | null)?.club_id !== clubId) {
     return { error: "The announcement could not be found." };
   }
   const metadata = resolveContentWriteMetadata({
@@ -258,6 +313,7 @@ export async function saveAnnouncementAction(
     status: input.status,
     visibility: input.visibility,
     pinned: input.pinned,
+    club_id: clubId,
     ...metadata,
   };
 
@@ -268,6 +324,10 @@ export async function saveAnnouncementAction(
   if (error) return { error: contentError(error.message) };
 
   revalidateContent("announcements");
+  if (clubSlug) {
+    revalidatePath(`/clubs/${clubSlug}`);
+    revalidatePath(`/clubs/${clubSlug}/announcements`);
+  }
   return { message: input.status === "published" ? "Announcement saved and published." : "Announcement saved as draft." };
 }
 
@@ -275,7 +335,9 @@ export async function saveEventAction(
   _previousState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const context = await adminContext();
+  const clubId = String(formData.get("clubId") ?? "").trim() || null;
+  const clubSlug = String(formData.get("clubSlug") ?? "").trim() || null;
+  const context = await contentContext(clubId);
   if ("error" in context) return { error: context.error };
 
   const startsRaw = String(formData.get("startsAt") ?? "");
@@ -308,11 +370,14 @@ export async function saveEventAction(
   const existing = input.id
     ? await context.supabase
         .from("events")
-        .select("id, published_at, created_by")
+        .select("id, published_at, created_by, club_id")
         .eq("id", input.id)
         .maybeSingle()
     : null;
   if (input.id && (existing?.error || !existing?.data)) {
+    return { error: "The event could not be found." };
+  }
+  if (input.id && (existing?.data as { club_id: string | null } | null)?.club_id !== clubId) {
     return { error: "The event could not be found." };
   }
   const metadata = resolveContentWriteMetadata({
@@ -327,6 +392,7 @@ export async function saveEventAction(
     title: input.title,
     description: input.description,
     location: input.location,
+    club_id: clubId,
     starts_at: starts.toISOString(),
     ends_at: ends ? ends.toISOString() : null,
     status: input.status,
@@ -342,6 +408,10 @@ export async function saveEventAction(
 
   revalidateContent("events");
   if (input.id) revalidatePath(`/events/${slug}`);
+  if (clubSlug) {
+    revalidatePath(`/clubs/${clubSlug}`);
+    revalidatePath(`/clubs/${clubSlug}/events`);
+  }
   return { message: input.status === "published" ? "Event saved and published." : "Event saved as draft." };
 }
 
@@ -351,7 +421,9 @@ export async function deleteContentAction(
   _previousState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const context = await adminContext();
+  const clubId = String(formData.get("clubId") ?? "").trim() || null;
+  const clubSlug = String(formData.get("clubSlug") ?? "").trim() || null;
+  const context = await contentContext(clubId);
   if ("error" in context) return { error: context.error };
 
   const kind = String(formData.get("kind") ?? "") as DeletableKind;
@@ -363,6 +435,16 @@ export async function deleteContentAction(
     return { error: "Choose a valid record." };
   }
 
+  const { data: existing } = await context.supabase
+    .from(kind)
+    .select("club_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!existing) return { error: "The record could not be found." };
+  if ((existing as { club_id: string | null }).club_id !== clubId) {
+    return { error: "The record could not be found." };
+  }
+
   const { error } = await context.supabase.from(kind).delete().eq("id", id);
   if (error) return { error: contentError(error.message) };
 
@@ -372,7 +454,17 @@ export async function deleteContentAction(
   revalidatePath("/");
   revalidatePath(publicPath);
   revalidatePath(`/admin/${kind === "news_articles" ? "news" : kind}`);
+  if (clubSlug) {
+    revalidatePath(`/clubs/${clubSlug}`);
+    revalidatePath(`/clubs/${clubSlug}/announcements`);
+    revalidatePath(`/clubs/${clubSlug}/events`);
+    revalidatePath(`/clubs/${clubSlug}/projects`);
+    revalidatePath(`/clubs/${clubSlug}/news`);
+  }
 
+  if (clubSlug) {
+    redirect(`/clubs/${clubSlug}/admin`);
+  }
   redirect(kind === "projects" ? "/admin/projects" : kind === "news_articles" ? "/admin/news" : kind === "events" ? "/admin/events" : "/admin/announcements");
 }
 

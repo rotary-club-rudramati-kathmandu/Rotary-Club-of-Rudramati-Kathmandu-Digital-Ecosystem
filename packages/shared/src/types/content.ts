@@ -17,6 +17,7 @@ export type ProjectRecord = {
   status: ContentStatus;
   visibility: ContentVisibility;
   featured: boolean;
+  club_id: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -30,6 +31,7 @@ export type NewsArticleRecord = {
   body: string;
   category: string;
   cover_image_url: string | null;
+  club_id: string | null;
   status: ContentStatus;
   visibility: ContentVisibility;
   published_at: string | null;
@@ -44,6 +46,7 @@ export type AnnouncementRecord = {
   status: ContentStatus;
   visibility: ContentVisibility;
   pinned: boolean;
+  club_id: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -55,6 +58,7 @@ export type EventRecord = {
   title: string;
   description: string;
   location: string | null;
+  club_id: string | null;
   starts_at: string;
   ends_at: string | null;
   status: ContentStatus;
@@ -71,6 +75,7 @@ export type MediaAssetRecord = {
   title: string;
   alt_text: string;
   mime_type: string;
+  club_id: string | null;
   size_bytes: number;
   created_at: string;
 };
