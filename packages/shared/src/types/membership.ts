@@ -40,3 +40,10 @@ export type MembershipInvitation = {
   created_at: string;
   delivered_at: string | null;
 };
+
+export type EmailContact = {
+  id: string;
+  email: string;
+  created_at: string;
+  created_by: string | null;
+};

@@ -85,6 +85,23 @@ export const invitationReissueSchema = membershipInvitationSchema.pick({
   status: true,
 });
 
+export const emailContactSchema = z.object({
+  id: z.string().uuid(),
+  email: emailSchema,
+  created_at: z.string().min(1),
+  created_by: z.string().uuid().nullable(),
+});
+
+export const emailContactListSchema = z.array(emailContactSchema);
+
+export const createEmailContactSchema = z.object({
+  email: emailSchema,
+});
+
+export const deleteEmailContactSchema = z.object({
+  id: z.string().uuid(),
+});
+
 export const invitationValidationStateSchema = z.enum([
   "valid",
   "expired",
