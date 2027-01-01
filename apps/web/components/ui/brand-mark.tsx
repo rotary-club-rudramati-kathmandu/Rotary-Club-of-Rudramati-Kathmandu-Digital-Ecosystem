@@ -16,7 +16,7 @@ export function BrandMark({ tone = "dark", size = "header" }: BrandMarkProps) {
   const logoSize = size === "header" ? 44 : 48;
 
   return (
-    <span className="flex min-w-0 items-center gap-3">
+    <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       <span
         className={[
           "flex shrink-0 items-center justify-center rounded-full bg-white p-[3px]",
@@ -35,7 +35,7 @@ export function BrandMark({ tone = "dark", size = "header" }: BrandMarkProps) {
       <span className="flex min-w-0 flex-col">
         <span
           className={[
-            "truncate text-[17px] font-bold leading-tight sm:text-[19px]",
+            "whitespace-nowrap text-[16px] font-bold leading-tight sm:text-[18px] min-[1400px]:text-[19px]",
             isLight ? "text-white" : "text-navy",
           ].join(" ")}
         >
