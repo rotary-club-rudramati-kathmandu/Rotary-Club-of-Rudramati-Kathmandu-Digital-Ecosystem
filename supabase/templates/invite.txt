@@ -1,0 +1,32 @@
+Rotary Club of Rudramati Kathmandu
+Kathmandu, Nepal
+Official communication from Rotary Club of Rudramati Kathmandu
+
+MEMBERSHIP INVITATION
+You are invited to join the member area
+
+A club administrator has invited {{ .Email }} to join the Rotary Club of Rudramati Kathmandu digital member area.
+
+Use the secure link below to confirm your email address and complete your account setup.
+
+WHAT HAPPENS NEXT
+- Confirm your invited email address and create your password.
+- Your membership will remain pending until a club administrator approves access.
+- For your security, this invitation link is intended only for the invited recipient.
+
+Invited email: {{ .Email }}
+Invitation expires: 7 days after issue
+
+Accept invitation: {{ .ConfirmationURL }}
+
+If the button or link does not work, copy and paste the secure link into your browser:
+{{ .ConfirmationURL }}
+
+This is an automated invitation message. If you did not expect it, no action is required and no account will become active without administrator approval.
+
+Rotary Club of Rudramati Kathmandu
+Kathmandu, Nepal
+Contact: rotary.rudramati@gmail.com
+Website: {{ .SiteURL }}
+
+(c) Rotary Club of Rudramati Kathmandu. All rights reserved.
