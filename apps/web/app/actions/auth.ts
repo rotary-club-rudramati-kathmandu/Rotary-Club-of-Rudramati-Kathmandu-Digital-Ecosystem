@@ -19,6 +19,7 @@ import {
 } from "@/lib/invitation-cookie";
 import { getMembershipAccess } from "@/lib/membership";
 import { PASSWORD_MESSAGES } from "@/lib/password-validation";
+import { resolvePostLoginDestination } from "@/lib/auth-redirects";
 import { notifyInvitationAccepted } from "@/lib/email/workflow-notifications";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -95,8 +96,15 @@ export async function loginAction(
 
   const access = await getMembershipAccess();
   switch (access.kind) {
-    case "active":
-      redirect("/member");
+    case "active": {
+      const requestedNext = formData.get("next");
+      redirect(
+        resolvePostLoginDestination({
+          role: access.profile.role,
+          requestedNext,
+        }),
+      );
+    }
     case "pending":
       redirect("/pending-approval");
     case "rejected":

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { getMembershipAccess } from "@/lib/membership";
+import { defaultDashboardForRole } from "@/lib/auth-redirects";
 
 export const metadata: Metadata = {
   title: "Membership pending approval",
@@ -25,7 +26,7 @@ async function PendingApprovalContent() {
     redirect("/login");
   }
   if (access.kind === "active") {
-    redirect("/member");
+    redirect(defaultDashboardForRole(access.profile.role));
   }
   if (access.kind === "rejected" || access.kind === "revoked") {
     redirect("/membership-unavailable");

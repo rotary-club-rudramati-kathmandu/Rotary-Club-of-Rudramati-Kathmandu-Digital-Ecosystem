@@ -254,6 +254,32 @@ test("loginAction routes active, pending, rejected and revoked members to the ri
   }
 });
 
+test("loginAction routes active admins to /admin and honors safe next for same role", async () => {
+  resetState();
+  state.access = { kind: "active", profile: { role: "admin" } };
+  await assert.rejects(
+    () => authActions.loginAction({}, form({ email: "admin@example.invalid", password: "secret" })),
+    /NEXT_REDIRECT:\/admin/,
+  );
+  assert.deepEqual(state.calls.redirects, ["/admin"]);
+
+  resetState();
+  state.access = { kind: "active", profile: { role: "super_admin" } };
+  await assert.rejects(
+    () => authActions.loginAction({}, form({ email: "admin@example.invalid", password: "secret", next: "/admin/members?tab=pending" })),
+    /NEXT_REDIRECT:\/admin\/members\?tab=pending/,
+  );
+  assert.deepEqual(state.calls.redirects, ["/admin/members?tab=pending"]);
+
+  resetState();
+  state.access = { kind: "active", profile: { role: "member" } };
+  await assert.rejects(
+    () => authActions.loginAction({}, form({ email: "m@example.invalid", password: "secret", next: "/admin/members" })),
+    /NEXT_REDIRECT:\/member/,
+  );
+  assert.deepEqual(state.calls.redirects, ["/member"]);
+});
+
 test("loginAction signs out authenticated users without an active membership profile", async () => {
   for (const kind of ["profile-missing", "unauthenticated"]) {
     resetState();

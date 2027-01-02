@@ -131,6 +131,8 @@ export function AuthCallbackClient() {
           code?: string;
           accessToken?: string;
           refreshToken?: string;
+          next?: string;
+          flow?: string;
         } = {};
         if (authorizationCode) {
           body.code = authorizationCode;
@@ -140,6 +142,13 @@ export function AuthCallbackClient() {
         }
         if (invitationToken) {
           body.invitationToken = invitationToken;
+        }
+        const next = callbackUrl.searchParams.get("next");
+        if (next) {
+          body.next = next;
+        }
+        if (flow) {
+          body.flow = flow;
         }
 
         const response = await withTimeout(
@@ -166,9 +175,12 @@ export function AuthCallbackClient() {
         }
 
         checkpoint = "navigate";
-        router.replace(
-          getAuthCallbackDestination(Boolean(invitationToken), flow),
-        );
+        const destination =
+          completion.data.destination ??
+          getAuthCallbackDestination(Boolean(invitationToken), flow);
+        // Full navigation ensures newly written auth cookies are applied on the
+        // next request (important for recovery and role-aware redirects).
+        window.location.assign(destination);
       } catch (error) {
         const timedOut =
           error instanceof Error && error.message === TIMEOUT_ERROR;

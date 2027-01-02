@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 type LoginPageProps = {
-  searchParams: Promise<{ passwordUpdated?: string }>;
+  searchParams: Promise<{ passwordUpdated?: string; next?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -30,7 +30,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Member accounts are created by invitation and activated after
           administrator approval. Public self-registration is not available.
         </p>
-        <LoginForm passwordUpdated={query.passwordUpdated === "1"} />
+        <LoginForm passwordUpdated={query.passwordUpdated === "1"} next={query.next} />
         <p className="mt-6 border-t border-line pt-5 text-[14px] text-body">
           Need an invitation?{" "}
           <Link
