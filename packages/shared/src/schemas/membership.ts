@@ -125,6 +125,10 @@ export const sessionCompletionRequestSchema = z
     code: z.string().min(1).max(2048).optional(),
     accessToken: z.string().min(1).max(8192).optional(),
     refreshToken: z.string().min(1).max(8192).optional(),
+    // Optional safe internal path for role-aware post-login routing.
+    next: z.string().trim().min(1).max(2048).optional(),
+    // Flow hint from callback (e.g. recovery) so server doesn't override.
+    flow: z.enum(["recovery", "invite", "magiclink"]).optional(),
   })
   .refine(
     (value) =>
@@ -152,6 +156,7 @@ export const sessionCompletionRequestSchema = z
 export const authCallbackResponseSchema = z.object({
   ok: z.boolean(),
   message: z.string().optional(),
+  destination: z.string().optional(),
 });
 
 export const bootstrapRequestSchema = z.object({

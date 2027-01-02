@@ -11,10 +11,12 @@ import { hashInvitationToken } from "@/lib/invitation-token";
 import { isTrustedRequestOrigin } from "@/lib/request-origin";
 import { createSupabaseEmailAuthClient } from "@/lib/supabase/email-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { resolvePostLoginDestination } from "@/lib/auth-redirects";
+import { resolveMembershipAccess } from "@/lib/membership-resolution";
 
 type SessionClient = SupabaseClient<Database>;
 
-function jsonResponse(body: { ok: boolean; message?: string }, status = 200) {
+function jsonResponse(body: { ok: boolean; message?: string; destination?: string }, status = 200) {
   return NextResponse.json(body, {
     status,
     headers: {
@@ -103,7 +105,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { code, accessToken, refreshToken, invitationToken } = parsed.data;
+  const { code, accessToken, refreshToken, invitationToken, next, flow } = parsed.data;
   // PKCE email links (including password recovery) must be exchanged
   // through the server client so the verified session is saved in HttpOnly cookies.
   if (code) {
@@ -125,6 +127,33 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // PKCE code exchange already persisted the server session. Recovery links
+    // are handled by the callback client destination; invitation links cannot be
+    // combined with PKCE, but if a session already exists we can still resolve a
+    // safe post-login destination for normal email-link sign-in flows.
+    if (invitationToken) {
+      if (!(await isInvitationUsable(supabase, invitationToken))) {
+        return jsonResponse(
+          { ok: false, message: INVITATION_REJECTED_MESSAGE },
+          400,
+        );
+      }
+      await setInvitationCookie(invitationToken);
+      return jsonResponse({ ok: true, destination: "/accept-invitation" });
+    }
+
+    const access = await resolveMembershipAccess(supabase);
+    if (access.kind === "active") {
+      const requestedNext = next ?? new URL(request.url).searchParams.get("next");
+      return jsonResponse({
+        ok: true,
+        destination: resolvePostLoginDestination({
+          role: access.profile.role,
+          requestedNext,
+        }),
+      });
+    }
+
     return jsonResponse({ ok: true });
   }
 
@@ -132,9 +161,8 @@ export async function POST(request: NextRequest) {
   // Nothing is replaced, so another user's session is left intact.
   if (accessToken === undefined || refreshToken === undefined) {
     const supabase = await createSupabaseServerClient();
-    const { data: existingSession, error: sessionError } =
-      await supabase.auth.getSession();
-    if (sessionError || !existingSession.session) {
+    const access = await resolveMembershipAccess(supabase);
+    if (access.kind === "unauthenticated") {
       return jsonResponse(
         {
           ok: false,
@@ -153,9 +181,27 @@ export async function POST(request: NextRequest) {
         );
       }
       await setInvitationCookie(invitationToken);
+      return jsonResponse({ ok: true, destination: "/accept-invitation" });
     }
 
-    return jsonResponse({ ok: true });
+    if (flow === "recovery") {
+      return jsonResponse({ ok: true });
+    }
+
+    if (access.kind === "active") {
+      const requestedNext = next ?? new URL(request.url).searchParams.get("next");
+      return jsonResponse({
+        ok: true,
+        destination: resolvePostLoginDestination({
+          role: access.profile.role,
+          requestedNext,
+        }),
+      });
+    }
+
+    if (access.kind === "pending") return jsonResponse({ ok: true, destination: "/pending-approval" });
+    if (access.kind === "rejected" || access.kind === "revoked") return jsonResponse({ ok: true, destination: "/membership-unavailable" });
+    return jsonResponse({ ok: true, destination: "/access-denied" });
   }
 
   // Verify the link with a client that cannot write cookies. Auth rejects an
@@ -213,7 +259,28 @@ export async function POST(request: NextRequest) {
 
   if (invitationToken) {
     await setInvitationCookie(invitationToken);
+    return jsonResponse({ ok: true, destination: "/accept-invitation" });
   }
+
+  if (flow === "recovery") {
+    return jsonResponse({ ok: true });
+  }
+
+  const access = await resolveMembershipAccess(supabase);
+  if (access.kind === "active") {
+    const requestedNext = next ?? new URL(request.url).searchParams.get("next");
+    return jsonResponse({
+      ok: true,
+      destination: resolvePostLoginDestination({
+        role: access.profile.role,
+        requestedNext,
+      }),
+    });
+  }
+
+  if (access.kind === "pending") return jsonResponse({ ok: true, destination: "/pending-approval" });
+  if (access.kind === "rejected" || access.kind === "revoked") return jsonResponse({ ok: true, destination: "/membership-unavailable" });
+  if (access.kind === "profile-missing") return jsonResponse({ ok: true, destination: "/access-denied" });
 
   return jsonResponse({ ok: true });
 }

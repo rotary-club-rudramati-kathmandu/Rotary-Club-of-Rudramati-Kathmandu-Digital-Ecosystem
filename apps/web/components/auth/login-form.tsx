@@ -7,7 +7,7 @@ import { ActionFeedback } from "./action-feedback";
 
 const initialState: FormActionState = {};
 
-export function LoginForm({ passwordUpdated = false }: { passwordUpdated?: boolean }) {
+export function LoginForm({ passwordUpdated = false, next }: { passwordUpdated?: boolean; next?: string }) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -15,6 +15,7 @@ export function LoginForm({ passwordUpdated = false }: { passwordUpdated?: boole
 
   return (
     <form action={formAction} className="mt-7 space-y-5">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {passwordUpdated ? (
         <p className="text-[14px] text-success" role="status">
           Your password has been updated. Sign in with your new password.
